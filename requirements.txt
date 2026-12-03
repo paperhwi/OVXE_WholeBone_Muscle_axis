@@ -1,0 +1,18 @@
+# Core scientific computing & statistics
+numpy>=1.26
+pandas>=2.1
+scipy>=1.11
+statsmodels>=0.14
+scikit-learn>=1.3
+openpyxl>=3.1
+
+# Single-cell & functional enrichment
+anndata>=0.10
+scanpy>=1.10
+gseapy>=1.1
+
+# Publication figure rendering & editable PowerPoint workbench
+matplotlib>=3.8
+seaborn>=0.13
+Pillow>=10.0
+python-pptx>=1.0
