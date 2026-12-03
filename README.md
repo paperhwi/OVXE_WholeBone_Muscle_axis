@@ -41,6 +41,12 @@ Analysis and publication figure-generation codebase for the manuscript investiga
 - `generate_revised_6_figures.py` & `generate_nm_figures_4_and_6.py` — Renders multi-panel composite publication figures (including reserved ELISA confirmation slots in **Fig. 2f** and **Fig. 6e**).
 - `build_editable_nm_figures_pptx.py` — Assembles the 6-slide editable PowerPoint workbench (`13.333 × 9.0 in`) with aspect-ratio-preserved standalone panel PNGs, native editable panel letters (`a–g`), **Fig. 1** tissue placeholders, **Fig. 2f / 6e** serum ELISA confirmation cards, and a native vector **Fig. 6f** Integrated Systems Model.
 
+### `07_supplementary_liver_wat_n3/` — Supplementary Liver & Visceral WAT (*n* = 3) Analyses (Not in Main Figs. 1–6)
+- **DE Diagnostics & Interaction Verification**: `liver_wat_postfit_diagnostics.R`, `liver_wat_postfit_qc.py`, `liver_wat_verify_interaction_contrast.R`, `liver_wat_audit_interactions.py` — Post-fit dispersion/residual diagnostics and two-hit OVX × EtOH interaction audits for the Macrogen *n* = 3 Liver and visceral WAT cohorts.
+- **Liver Pathway Enrichment & Gene-Set Scoring**: `liver_01_download_reactome_gmt.py`, `liver_02_run_go_kegg_reactome_ora_gsea.R`, `liver_03_prepare_gene_set_scores.py`, `liver_04_annotate_gene_set_ttests.py` — Comprehensive GO, KEGG, and Reactome ORA/GSEA enrichment and SenMayo/aging/inflammatory gene-set scoring across all Liver *n* = 3 contrasts.
+- **Visceral WAT (*n* = 3) Covariate Modeling**: `wat_01_revised_models_and_marrow_pc1.R` — Clean visceral WAT DESeq2 models and marrow-PC1 covariate sensitivity regressions.
+- **Bone → Liver / WAT Downstream Secretome & Peripheral Interactome**: `liver_wat_01_bm_peripheral_interactome.py`, `liver_wat_02_plot_peripheral_interactome.py`, `liver_wat_03_network_robustness.py`, `liver_wat_04_summarize_network.py`, `liver_05_downstream_extract_ovx_average.R`, `liver_06_downstream_secretome_heatmaps.py`, `liver_07_igf_axis_heatmaps.py`, `liver_08_translation_energy_gsea_heatmap.py` — Whole-bone-to-liver/WAT ligand–receptor interactome, network robustness auditing, IGF-axis NES heatmaps, and translation/energy GSEA profiles.
+
 ---
 
 ## Software Requirements
