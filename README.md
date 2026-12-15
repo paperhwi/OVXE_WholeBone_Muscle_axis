@@ -2,7 +2,7 @@
 
 Analysis, statistical audit, public-reference benchmarking, and publication figure-generation codebase for the four-organ rat study:
 
-> **Ovariectomy and ethanol remodel the bone secretome alongside muscle, adipose and periportal liver reprogramming**
+> **Ovariectomy and ethanol polarise the bone secretome alongside pre-failure multi-organ metabolic decompensation**
 
 > **Code-only repository:** Raw sequencing reads (FASTQ/BAM), gene expression matrices, targeted metabolomics sheets, unpublished manuscript text, and rendered binary figures are **not** included in this repository. All scripts contained here reproduce the computational analyses, sensitivity audits, external reference benchmarks, main figures (**Figures 1–8**), and supporting figures (**Supporting Information Figures S1–S16** and **Appendices S1–S2**).
 
