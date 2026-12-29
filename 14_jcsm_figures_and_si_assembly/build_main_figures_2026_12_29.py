@@ -9,14 +9,11 @@ Builds the fully audited & upgraded 2026-12-29 Main Figures (Figs. 1-8, exact 17
   - Fig 4 (UPGRADED a-f, 174 x 238 mm): Vector 4a-d + PROMOTED:
       * e: TA composition-adjusted DESeq2 (Primary vs +Mouse FAP % vs +Rat Fast Type II %)
       * f: TA upstream TF regulators (CollecTRI) & replicated FAO/mitophagy DEGs
-  - Fig 5: Fixed vector PDF (separated Ref. TA star & Gastroc* teal ring in Panel b).
+  - Fig 5: Fixed vector PDF (separated Ref. TA star & Gastroc* teal ring cleanly right of marker in Panel b; cleared -1.53 spine touch in Panel e and +0.46 bar touch in Panel f).
   - Fig 6 (UPGRADED a-f, 174 x 243 mm): Vector 6a-d + PROMOTED:
       * e: vWAT signalling & TF reversal (PROGENy JAK-STAT/NF-kB & CollecTRI TFs)
       * f: vWAT cell-composition independence (0/6 snRNA shifts & CompPC1-adjusted DESeq2)
-  - Fig 7 (UPGRADED a-f, 174 x 243 mm): Vector 7a-c (Visium maps, Zone 1 & Zone 3) + PROMOTED:
-      * d: Cross-duration hepatic pathway trajectories (10d+binge to 40 wk across 7 public cohorts)
-      * e: 11-rat periportal hepatocyte expansion (snRNA Hep_Periportal % & Zone 1 ANOVA)
-      * f: 6-wk OVXE vs 16-wk WDA pre-fibrotic ECM/integrin priming vs delayed myofibroblast activation
+  - Fig 7 (Restored audited 12/28 6-panel a-f, 174 x 223 mm): Visium spatial maps (a), 20 periportal/pericentral genes with CAMERA q = 0.056/0.344 (b, c), and original Zone 1/3 graphs (d: Visium 9-layer curves, e: 11-rat Zone Z-score ANOVA, f: cross-contrast Zone 1/3 check). Cross-duration trajectories/WDA priming live cleanly in Fig. S19 and hepatic snRNA periportal expansion in Fig. S18d.
   - Fig 8: Fixed vector PDF (118 hepatokines w/ Hyal1, monotonic labels, Panel g purged).
 """
 from __future__ import annotations
@@ -345,23 +342,31 @@ def build_fig4() -> Path:
 
 
 # ==============================================================================
-# FIX FIG 5: Separate overlapping Ref. TA (n = 3) & Gastroc* in Panel b
+# FIX FIG 5: Separate Ref. TA & Gastroc* cleanly inside plot (Panel b), clear -1.53 (e) & +0.46 (f)
 # ==============================================================================
 def build_fig5() -> Path:
     out_pdf = OUT_FIGS / "Fig5_2026-12-29.pdf"
     with fitz.open(SRC_FIG5_PDF) as doc:
         pg = doc[0]
+        # 1) Panel b: erase original stacked marker & colliding labels
         pg.add_redact_annot(fitz.Rect(304.3, 42.1, 312.8, 50.2), fill=(1, 1, 1), cross_out=False)
         pg.apply_redactions(images=0, graphics=2, text=0)
         pg.add_redact_annot(fitz.Rect(281.5, 31.8, 335.5, 41.6), fill=(1, 1, 1), cross_out=False)
         pg.add_redact_annot(fitz.Rect(291.5, 51.4, 325.2, 61.2), fill=(1, 1, 1), cross_out=False)
+        # 2) Panel e: erase -1.53 text only (preserve bottom black spine at y=505.0!)
+        pg.add_redact_annot(fitz.Rect(57.0, 486.0, 67.4, 504.4), fill=(1, 1, 1), cross_out=False)
+        # 3) Panel f: erase +0.46 text only (preserve pink Total Cer bar border at x=459.7, y=418.8!)
+        pg.add_redact_annot(fitz.Rect(443.6, 411.0, 465.2, 421.2), fill=(1, 1, 1), cross_out=False)
         pg.apply_redactions(images=0, graphics=0, text=0)
 
         teal_col = (0.12, 0.43, 0.42)
         gold_fill = (0.85, 0.61, 0.15)
         gold_txt = (0.54, 0.37, 0.0)
+        amber_txt = (0.55, 0.38, 0.0)
+        purple_txt = (0.60, 0.30, 0.56)
 
         sh = pg.new_shape()
+        # Open teal ring for Gastroc* surrounding gold star for Ref. TA (n = 3) at exact coordinates
         sh.draw_circle(fitz.Point(308.96, 46.56), 5.15)
         sh.finish(color=teal_col, fill=None, width=1.35)
 
@@ -375,15 +380,21 @@ def build_fig5() -> Path:
         sh.draw_polyline(pts + [pts[0]])
         sh.finish(color=(0, 0, 0), fill=gold_fill, width=0.58, closePath=True)
 
-        sh.draw_line(fitz.Point(307.2, 41.6), fitz.Point(304.8, 37.8))
+        # Clean right-hand pointers into pure empty white space inside Panel b (x = 322..374, y = 32..51)
+        sh.draw_line(fitz.Point(311.6, 43.2), fitz.Point(320.2, 37.2))
         sh.finish(color=gold_txt, width=0.65)
-        sh.draw_line(fitz.Point(304.6, 49.4), fitz.Point(296.5, 53.8))
+        sh.draw_line(fitz.Point(314.3, 47.4), fitz.Point(320.2, 48.8))
         sh.finish(color=teal_col, width=0.65)
         sh.commit()
 
         pg.insert_font(fontname="F4PArialBold", fontfile=ARIAL_BOLD)
-        pg.insert_text((262.0, 36.8), "Ref. TA (n = 3)", fontsize=6.8, fontname="F4PArialBold", color=gold_txt)
-        pg.insert_text((266.0, 59.5), "Gastroc*", fontsize=6.9, fontname="F4PArialBold", color=teal_col)
+        # Panel b labels: strictly right of markers, far from y-axis spine (x=279.5) and TA (R21) (y>=56)
+        pg.insert_text((322.0, 38.6), "Ref. TA (n = 3)", fontsize=6.8, fontname="F4PArialBold", color=gold_txt)
+        pg.insert_text((322.0, 50.6), "Gastroc*", fontsize=6.9, fontname="F4PArialBold", color=teal_col)
+        # Panel e: rotated -1.53 cleanly beside Soleus hatched bar (x=70.5 right edge; 21 pt above bottom spine!)
+        pg.insert_text((78.5, 483.8), "-1.53", fontsize=7.0, fontname="F4PArialBold", color=amber_txt, rotate=90)
+        # Panel f: +0.46 cleanly above both purple bar (y=423.1) and adjacent pink bar top (y=418.8)
+        pg.insert_text((442.8, 416.2), "+0.46", fontsize=7.0, fontname="F4PArialBold", color=purple_txt)
         doc.save(out_pdf, garbage=4, deflate=True)
     render_pdf_to_600dpi_tiff_and_qa_png(out_pdf, OUT_FIGS / "Fig5.tif", OUT_FIGS / "Fig5_QA.png")
     return out_pdf
@@ -486,149 +497,23 @@ def build_fig6() -> Path:
 
 
 # ==============================================================================
-# UPGRADED FIG 7 (a-f, 174.0 x 242.5 mm): Visium + Zone 1/3 + Cross-Duration + snRNA + WDA Scatter
+# RESTORED FIG 7 (a-f, 174.0 x 223.0 mm): Audited 12/28 Visium + Zone 1/3 + Original Zone Graphs (d-f)
 # ==============================================================================
 def build_fig7() -> Path:
-    out_pdf = OUT_FIGS / "Fig7_2026-12-29.pdf"
-    # Extract clean audited 12/28 Fig7.tif top panels (a-c, y=0..3800 px @ 600 dpi = 456.0 pt;
-    # preserves audited CAMERA q = 0.056 and q = 0.344 with ZERO q = 0.022 leak!)
+    # Carry forward clean audited 12/28 Fig7.tif verbatim (CAMERA q=0.056 / 0.344 + original Zone 1/3 panels d-f!)
     with ZipFile(SRC_1228_ZIP, "r") as zf:
-        im7 = Image.open(BytesIO(zf.read("Fig7.tif")))
-        im7_top = im7.crop((0, 0, im7.size[0], 3800))
-        top_buf = BytesIO()
-        im7_top.save(top_buf, format="PNG")
-        top_png_bytes = top_buf.getvalue()
-        # Also save clean old 7d/7f crop for consolidated SI Fig S19
-        im7_old_bot = im7.crop((0, 3835, im7.size[0], im7.size[1]))
-        im7_old_bot.save(OUT_ROOT / "additional_analyses_2026-12-29/figures/Fig7_legacy_d_e_f_600dpi.png")
-
-    init_panel_style(font_size=7.6)
-    mod_df = pd.read_csv(ADD_TAB / "09b_Liver_CrossDuration_ModuleTrajectories.csv").set_index("Module")
-    gene_df = pd.read_csv(ADD_TAB / "09c_Liver_CrossDuration_KeyGenes.csv").set_index("Gene")
-    frac = pd.read_csv(ADD_TAB / "08a_4Organ_BulkDeconv_PerRat_Fractions.csv")
-
-    H_BOT = 230.0
-    fig = plt.figure(figsize=(W_PT / 72.0, H_BOT / 72.0), facecolor="white")
-    gs = fig.add_gridspec(2, 2, width_ratios=[1.16, 1.0], height_ratios=[0.96, 1.12],
-                          wspace=0.28, hspace=0.54, left=0.075, right=0.98, top=0.91, bottom=0.14)
-
-    # Panel d (full left height): Cross-Duration Hepatic Pathway Trajectories (10d+B -> 40 wk)
-    ax_d = fig.add_subplot(gs[:, 0])
-    x_cols = ["10d_NIAAA_M", "3wk_LDC_F", "5wk_LDC_Rat", "6wk_Our_OVXE", "8wk_LDC_F", "16wk_WDA_M", "34wk_EtOH_F"]
-    x_pos = np.arange(len(x_cols))
-    x_lbls = ["10d+B\n(M)", "3 wk\n(F)", "5 wk\n(M rat)", "6 wk\n(OVXE)", "8 wk\n(F)", "16 wk\n(WDA)", "34–40\n(F)"]
-    ax_d.axvspan(2.60, 3.40, color="#FFF3CD", alpha=0.68, zorder=0)
-    ax_d.axhline(0, color="#555555", ls="--", lw=0.95, zorder=1)
-    mod_specs = [
-        ("Periportal Nitrogen / Urea",    TEAL,   "o", "Periportal N/urea"),
-        ("Early ECM & Integrin Priming",  RED,    "s", "Early ECM/integrin"),
-        ("Late Overt Fibrosis / Myofib.", VIOLET, "D", "Late myofib. fibrosis"),
-        ("De Novo Lipogenesis",           AMBER,  "^", "De novo lipogenesis"),
-        ("NRF2 Antioxidant / Detox",      NAVY,   "v", "NRF2 antioxidant"),
-    ]
-    for mname, col, mk, leg in mod_specs:
-        ys = np.array([mod_df.loc[mname, c] for c in x_cols], dtype=float)
-        valid = ~np.isnan(ys)
-        if not np.all(valid):
-            ax_d.plot(x_pos[valid], ys[valid], color=col, lw=1.1, ls=":", alpha=0.75, zorder=2)
-            idx_v = np.where(valid)[0]
-            splits = np.where(np.diff(idx_v) > 1)[0] + 1
-            for run in np.split(idx_v, splits):
-                if len(run) >= 2:
-                    ax_d.plot(x_pos[run], ys[run], color=col, lw=1.8, zorder=3)
-            ax_d.scatter(x_pos[valid], ys[valid], color=col, marker=mk, s=30, edgecolor="black", lw=0.8, zorder=4, label=leg)
-        else:
-            ax_d.plot(x_pos, ys, color=col, lw=1.8, marker=mk, ms=5.0, markeredgecolor="black", markeredgewidth=0.8, zorder=4, label=leg)
-        if mname in ("Early ECM & Integrin Priming", "De Novo Lipogenesis"):
-            ax_d.scatter([2.80], [float(mod_df.loc[mname, "6wk_Our_SE"])], facecolor="white", edgecolor=col, marker=mk, s=26, lw=1.3, zorder=5)
-    ax_d.annotate("Open = 6 wk SE/SC", xy=(2.80, -0.20), xytext=(3.45, -1.55),
-                  fontsize=6.5, color="#2B3640", arrowprops=dict(arrowstyle="->", color="#4B5563", lw=0.8, connectionstyle="arc3,rad=-0.16"))
-    ax_d.text(3.0, 2.66, "6-wk OVXE\ninflection", ha="center", va="top", fontsize=6.7, fontweight="bold", color="#7C4D00")
-    ax_d.set_xticks(x_pos)
-    ax_d.set_xticklabels(x_lbls, fontsize=6.6)
-    ax_d.set_xlim(-0.35, 6.40)
-    ax_d.set_ylim(-1.82, 2.75)
-    ax_d.yaxis.set_major_locator(FixedLocator([-1.5, -1.0, -0.5, 0.0, 0.5, 1.0, 1.5, 2.0, 2.5]))
-    ax_d.set_ylabel(r"Module mean log$_2$FC", fontsize=7.5, fontweight="bold")
-    ax_d.set_title("Cross-duration hepatic trajectories (7 cohorts)", loc="left", fontsize=8.0, fontweight="bold", pad=6)
-    ax_d.legend(loc="upper left", frameon=False, fontsize=6.3, handlelength=1.4, labelspacing=0.25, borderaxespad=0.2)
-    ax_d.text(-0.15, 1.04, "d", transform=ax_d.transAxes, fontsize=10.5, fontweight="bold", va="bottom", ha="left")
-    despine(ax_d)
-    ax_d.tick_params(labelsize=6.8)
-
-    # Panel e (right top): 11-rat snRNA Hep_Periportal % expansion & flat HSC_Stellate %
-    ax_e = fig.add_subplot(gs[0, 1])
-    sub_pp = frac[(frac["Organ"] == "Liver_n11") & (frac["CellType"] == "Hep_Periportal")]
-    grp_ord = ["SC", "SE", "OVXC", "OVXE"]
-    grp_cols = {"SC": BLUE, "SE": TEAL, "OVXC": AMBER, "OVXE": RED}
-    for gi, gname in enumerate(grp_ord):
-        vals = sub_pp.loc[sub_pp["group"] == gname, "Pct_DWLS"].values
-        jit = np.linspace(-0.14, 0.14, len(vals)) if len(vals) > 1 else np.array([0.0])
-        ax_e.scatter(gi + jit, vals, s=30, color=grp_cols[gname], edgecolor="black", lw=0.8, zorder=4)
-        ax_e.plot([gi - 0.24, gi + 0.24], [np.median(vals), np.median(vals)], color="black", lw=1.6, zorder=5)
-    ax_e.set_xticks(range(4))
-    ax_e.set_xticklabels(grp_ord, fontsize=7.0)
-    ax_e.set_ylim(58, 91.5)
-    ax_e.yaxis.set_major_locator(FixedLocator([60, 70, 80, 90]))
-    ax_e.set_ylabel("Periportal hep. (%)", fontsize=7.2, fontweight="bold")
-    ax_e.text(0.03, 0.96, "OE/SC q = 0.0005** | OE/OC q = 0.030*\nHSC flat: 1.70→1.52% (P = 0.48)",
-              transform=ax_e.transAxes, fontsize=6.3, fontweight="bold", color=NAVY, va="top", ha="left")
-    ax_e.set_title("snRNA periportal expansion (n = 11 rats)", loc="left", fontsize=8.0, fontweight="bold", pad=5)
-    ax_e.text(-0.20, 1.09, "e", transform=ax_e.transAxes, fontsize=10.5, fontweight="bold", va="bottom", ha="left")
-    despine(ax_e)
-    ax_e.tick_params(labelsize=6.9)
-
-    # Panel f (right bottom): 6-wk OVXE vs 16-wk WDA Pre-Fibrotic ECM/Integrin Priming Scatter
-    ax_f = fig.add_subplot(gs[1, 1])
-    early_ecm = ["SPP1", "COL1A1", "COL3A1", "COL6A1", "MMP2", "DES", "TGFB3", "ITGA8", "ITGA6", "PXN"]
-    late_fib = ["ACTA2", "TIMP1", "LOXL2", "TGFB1", "CCL2"]
-    ax_f.axhline(0, color="#6B7280", ls="--", lw=0.85, zorder=1)
-    ax_f.axvline(0, color="#6B7280", ls="--", lw=0.85, zorder=1)
-    ax_f.axhspan(0, 3.8, xmin=0.22 / (1.80 + 0.22), xmax=1.0, color="#FDE8E8", alpha=0.28, zorder=0)
-    for genes_g, col, mk, lbl in [
-        (early_ecm, RED, "s", "6-wk ECM/integrin (9/10 up)"),
-        (late_fib, VIOLET, "D", "Late myofib. (6-wk NS)"),
-    ]:
-        xs = [gene_df.loc[g, "6wk_Our_OVXE_LFC"] for g in genes_g]
-        ys = [gene_df.loc[g, "16wk_WDA_M_LFC"] for g in genes_g]
-        ax_f.scatter(xs, ys, color=col, marker=mk, s=28, edgecolor="black", lw=0.75, zorder=4, label=lbl)
-    key_lbls = {
-        "CCL2":   ( 0.06, -0.05, "left"),
-        "TIMP1":  (-0.06,  0.18, "right"),
-        "ACTA2":  (-0.06, -0.08, "right"),
-        "COL3A1": ( 0.06,  0.05, "left"),
-        "COL1A1": ( 0.06,  0.22, "left"),
-        "ITGA8":  (-0.06, -0.18, "right"),
-        "SPP1":   ( 0.00,  0.34, "center"),
-        "MMP2":   ( 0.06,  0.14, "left"),
-        "DES":    ( 0.00, -0.44, "center"),
-        "TGFB3":  (-0.06,  0.25, "right"),
-    }
-    for g, (dx, dy, ha) in key_lbls.items():
-        x = gene_df.loc[g, "6wk_Our_OVXE_LFC"]
-        y = gene_df.loc[g, "16wk_WDA_M_LFC"]
-        ax_f.text(x + dx, y + dy, f"${g[0] + g[1:].lower()}$", fontsize=6.4, ha=ha, va="center", color=INK, zorder=5)
-    ax_f.set_xlim(-0.22, 1.80)
-    ax_f.set_ylim(-0.52, 3.75)
-    ax_f.xaxis.set_major_locator(FixedLocator([0.0, 0.5, 1.0, 1.5]))
-    ax_f.yaxis.set_major_locator(FixedLocator([0.0, 1.0, 2.0, 3.0]))
-    ax_f.set_xlabel(r"6-wk OVXE/SC log$_2$FC", fontsize=7.2, fontweight="bold")
-    ax_f.set_ylabel(r"16-wk WDA log$_2$FC", fontsize=7.2, fontweight="bold")
-    ax_f.set_title("Pre-fibrotic priming vs 16-wk WDA", loc="left", fontsize=8.0, fontweight="bold", pad=5)
-    ax_f.legend(loc="upper left", frameon=False, fontsize=6.1, handletextpad=0.2, borderaxespad=0.2)
-    ax_f.text(-0.20, 1.08, "f", transform=ax_f.transAxes, fontsize=10.5, fontweight="bold", va="bottom", ha="left")
-    despine(ax_f)
-    ax_f.tick_params(labelsize=6.9)
-
-    bot_doc = fig_to_fitz(fig)
-    out_doc = fitz.open()
-    pg = out_doc.new_page(width=W_PT, height=456.0 + H_BOT + 2.0)
-    pg.insert_image(fitz.Rect(0, 0, W_PT, 456.0), stream=top_png_bytes)
-    pg.show_pdf_page(fitz.Rect(0, 458.0, W_PT, 458.0 + H_BOT), bot_doc, 0)
-    out_doc.save(out_pdf, garbage=4, deflate=True)
-    out_doc.close(); bot_doc.close()
-    render_pdf_to_600dpi_tiff_and_qa_png(out_pdf, OUT_FIGS / "Fig7.tif", OUT_FIGS / "Fig7_QA.png")
-    return out_pdf
+        tif_bytes = zf.read("Fig7.tif")
+    tif_out = OUT_FIGS / "Fig7.tif"
+    tif_out.write_bytes(tif_bytes)
+    with Image.open(tif_out) as im:
+        dpi = float(im.info.get("dpi", (600, 600))[0])
+        im.resize((im.size[0] // 2, im.size[1] // 2), Image.LANCZOS).save(OUT_FIGS / "Fig7_QA.png", dpi=(300, 300), optimize=True)
+        print(f"  Restored Fig7.tif: {im.size[0]}x{im.size[1]} px @ {dpi:.0f} dpi ({im.size[0]/dpi*25.4:.1f} x {im.size[1]/dpi*25.4:.1f} mm)")
+    # Remove superseded Fig7_2026-12-29.pdf if present
+    old_p = OUT_FIGS / "Fig7_2026-12-29.pdf"
+    if old_p.exists():
+        old_p.unlink()
+    return tif_out
 
 
 # ==============================================================================

@@ -1,15 +1,17 @@
 """
 build_consolidated_si_S18_S19_2026_12_29.py
-Builds the two clean, non-redundant consolidated SI reference figures that back up our
-promoted Main Figure panels (reducing total SI from S1-S22 down to S1-S19!):
+Builds the two clean, non-redundant consolidated SI reference figures (S18 & S19):
   - FigS18_Full_Regulatory_Deconv_2026-12-29 (.png/.pdf):
       a: Full 4-organ PROGENy pathway activity heatmap (14 pathways x 4 organs x 2 contrasts)
       b: Full 4-organ CollecTRI mechanistic TF heatmap (16 anchor TFs x 4 organs x 2 contrasts)
       c: Liver HSC-%-adjusted DESeq2 survival (1,298 DEGs incl. Col1a1, nitrogen, Srebf1, Lifr, Crat)
-         & TA/vWAT snRNA cell-fraction summaries
-  - FigS19_Lobular_CrossDuration_Matrix_2026-12-29 (.png/.pdf):
-      a: Complete 9-cohort x 31-gene cross-duration hepatic log2FC heatmap (10d+B -> 34-40 wk)
-      b: External cohort transcriptome-wide & 1,568-OVXE-DEG directional concordance summary
+      d: 4-organ DWLS-NNLS cell-fraction trajectories (Liver Periportal %, TA Fast Type II %,
+         vWAT Adipocyte %, Bone Periosteal %)
+  - FigS19_CrossDuration_Liver_Benchmark_2026-12-29 (.png/.pdf):
+      a: Cross-duration hepatic pathway trajectories (10d+B -> 40 wk across 7 public cohorts)
+      b: 6-wk OVXE vs 16-wk WDA pre-fibrotic ECM/integrin priming scatter (9/10 up vs delayed myofib.)
+      c: Global OVXE-DEG directional concordance across 7 external cohorts
+      d: Complete 9-cohort x 31-gene cross-duration hepatic log2FC matrix
 """
 from __future__ import annotations
 
@@ -137,14 +139,15 @@ def build_fig_s18():
     ax_c.legend(loc="lower right", frameon=False, fontsize=7.6)
     despine(ax_c)
 
-    # Panel d: TA Fast Type II %, vWAT Adipocyte %, and Bone Periosteal % per-rat trajectories
-    gs_d = gs[1, 1].subgridspec(1, 3, wspace=0.40)
+    # Panel d: 4-organ DWLS-NNLS cell-fraction trajectories (Liver Periportal %, TA Fast II %, vWAT Adipocyte %, Bone Periosteal %)
+    gs_d = gs[1, 1].subgridspec(1, 4, wspace=0.36)
     grp_ord = ["SC", "SE", "OVXC", "OVXE"]
     grp_cols = {"SC": BLUE, "SE": TEAL, "OVXC": AMBER, "OVXE": RED}
     deconv_d = [
-        ("TA_n12", "Type_II_Fast_Myo", "TA Fast Type II %\n(P=0.012†, q=0.092)"),
-        ("vWAT_n8", "Adipocyte", "vWAT Adipocyte %\n(0/6 shifted, q=0.84)"),
-        ("WholeBone_n12", "Periosteal_FibroOB", "Bone Periosteal %\n(3.2→7.5%, P=0.25)"),
+        ("Liver_n11",     "Hep_Periportal",    "Liver Periportal %\n(q=0.0005**; HSC flat)"),
+        ("TA_n12",        "Type_II_Fast_Myo",  "TA Fast Type II %\n(P=0.012†, q=0.092)"),
+        ("vWAT_n8",       "Adipocyte",         "vWAT Adipocyte %\n(0/6 shifted, q=0.84)"),
+        ("WholeBone_n12", "Periosteal_FibroOB","Bone Periosteal %\n(3.2→7.5%, P=0.25)"),
     ]
     for k, (org, ct, ttl) in enumerate(deconv_d):
         ax = fig.add_subplot(gs_d[0, k])
@@ -152,13 +155,13 @@ def build_fig_s18():
         for gi, gname in enumerate(grp_ord):
             vals = sub.loc[sub["group"] == gname, "Pct_DWLS"].values
             jit = np.linspace(-0.14, 0.14, len(vals)) if len(vals) > 1 else np.array([0.0])
-            ax.scatter(gi + jit, vals, s=36, color=grp_cols[gname], edgecolor="black", lw=0.85, zorder=4)
-            ax.plot([gi - 0.24, gi + 0.24], [np.median(vals), np.median(vals)], color="black", lw=1.8, zorder=5)
-        ax.set_xticks(range(4)); ax.set_xticklabels(grp_ord, fontsize=7.4)
-        if k == 0: ax.set_ylabel("DWLS-NNLS share (%)", fontsize=8.1, fontweight="bold")
+            ax.scatter(gi + jit, vals, s=30, color=grp_cols[gname], edgecolor="black", lw=0.8, zorder=4)
+            ax.plot([gi - 0.25, gi + 0.25], [np.median(vals), np.median(vals)], color="black", lw=1.6, zorder=5)
+        ax.set_xticks(range(4)); ax.set_xticklabels(["SC", "SE", "OC", "OE"], fontsize=7.0)
+        if k == 0: ax.set_ylabel("DWLS-NNLS share (%)", fontsize=8.0, fontweight="bold")
         pref = "d   " if k == 0 else ""
-        ax.set_title(f"{pref}{ttl}", loc="left", fontsize=7.8, fontweight="bold", pad=6)
-        despine(ax); ax.tick_params(axis="y", labelsize=7.4)
+        ax.set_title(f"{pref}{ttl}", loc="left", fontsize=7.1, fontweight="bold", pad=6)
+        despine(ax); ax.tick_params(axis="y", labelsize=7.2)
 
     out_p = FIG / "FigS18_Full_Regulatory_Deconv_2026-12-29"
     finalize_figure(fig, out_p, formats=("png", "pdf"), dpi=300)
@@ -170,28 +173,95 @@ def build_fig_s19():
     mpl.rcParams.update({"axes.unicode_minus": True, "mathtext.fontset": "dejavusans", "axes.labelweight": "normal"})
 
     conc_df = pd.read_csv(TAB / "09a_Liver_CrossDuration_Concordance.csv")
+    mod_df = pd.read_csv(TAB / "09b_Liver_CrossDuration_ModuleTrajectories.csv").set_index("Module")
     gene_df = pd.read_csv(TAB / "09c_Liver_CrossDuration_KeyGenes.csv").set_index("Gene")
+    VIOLET = PALETTE["violet"]
 
-    fig = plt.figure(figsize=(14.8, 9.4), facecolor="white")
-    gs = fig.add_gridspec(2, 2, width_ratios=[1.35, 1.0], height_ratios=[0.78, 1.38],
-                          wspace=0.25, hspace=0.40, left=0.14, right=0.955, top=0.93, bottom=0.10)
+    fig = plt.figure(figsize=(15.6, 9.8), facecolor="white")
+    gs = fig.add_gridspec(2, 1, height_ratios=[0.98, 1.24], hspace=0.44, left=0.135, right=0.955, top=0.93, bottom=0.10)
+    gs_top = gs[0, 0].subgridspec(1, 3, width_ratios=[1.16, 0.90, 0.96], wspace=0.54)
 
-    # Panel a-c (top-left): Legacy Fig 7d/e/f Visium 9-layer & cross-contrast zonation check embedded cleanly
-    # Re-label embedded subpanel markers d, e, f -> a, b, c so panel lettering is strictly sequential (a-e)!
-    ax_a = fig.add_subplot(gs[0, 0])
-    img_leg = plt.imread(str(FIG / "Fig7_legacy_d_e_f_600dpi.png")).copy()
-    ih, iw = img_leg.shape[:2]
-    # Mask original small 'd', 'e', 'f' letter glyphs at top-left of each of the 3 subpanels
-    # Exact ink x-spans in 4111-px wide Fig7 bottom strip: d=16..61, e=1404..1447, f=2803..2834
-    ax_a.imshow(img_leg)
-    for x0_m, x1_m, xc, new_let in [(0, 95, 42, "a"), (1370, 1490, 1425, "b"), (2770, 2890, 2820, "c")]:
-        ax_a.add_patch(patches.Rectangle((x0_m, 0), x1_m - x0_m, 155, facecolor="white", edgecolor="none", zorder=4))
-        ax_a.text(xc, 88, new_let, fontsize=10.5, fontweight="bold", color=INK, ha="center", va="center", zorder=5)
-    ax_a.axis("off")
-    ax_a.set_title("a–c   Mouse Visium 9-layer polarity, 11-rat Zone Z-scores & cross-contrast check", loc="left", fontsize=9.6, fontweight="bold", pad=6)
+    # Panel a (top-left): Cross-Duration Hepatic Module Trajectories (10d+B -> 40 wk across 7 public cohorts)
+    ax_a = fig.add_subplot(gs_top[0, 0])
+    x_cols = ["10d_NIAAA_M", "3wk_LDC_F", "5wk_LDC_Rat", "6wk_Our_OVXE", "8wk_LDC_F", "16wk_WDA_M", "34wk_EtOH_F"]
+    x_pos = np.arange(len(x_cols))
+    x_lbls = ["10d+B\n(M)", "3 wk\n(F)", "5 wk\n(M rat)", "6 wk\n(OVXE)", "8 wk\n(F)", "16 wk\n(WDA)", "34–40\n(F)"]
+    ax_a.axvspan(2.60, 3.40, color="#FFF3CD", alpha=0.70, zorder=0)
+    ax_a.axhline(0, color="#555555", ls="--", lw=1.0, zorder=1)
+    mod_specs = [
+        ("Periportal Nitrogen / Urea",    TEAL,   "o", "Periportal N/urea"),
+        ("Early ECM & Integrin Priming",  RED,    "s", "Early ECM/integrin"),
+        ("Late Overt Fibrosis / Myofib.", VIOLET, "D", "Late myofib. fibrosis"),
+        ("De Novo Lipogenesis",           AMBER,  "^", "De novo lipogenesis"),
+        ("NRF2 Antioxidant / Detox",      NAVY,   "v", "NRF2 antioxidant"),
+    ]
+    for mname, col, mk, leg in mod_specs:
+        ys = np.array([mod_df.loc[mname, c] for c in x_cols], dtype=float)
+        valid = ~np.isnan(ys)
+        if not np.all(valid):
+            ax_a.plot(x_pos[valid], ys[valid], color=col, lw=1.2, ls=":", alpha=0.75, zorder=2)
+            idx_v = np.where(valid)[0]
+            splits = np.where(np.diff(idx_v) > 1)[0] + 1
+            for run in np.split(idx_v, splits):
+                if len(run) >= 2:
+                    ax_a.plot(x_pos[run], ys[run], color=col, lw=2.0, zorder=3)
+            ax_a.scatter(x_pos[valid], ys[valid], color=col, marker=mk, s=38, edgecolor="black", lw=0.85, zorder=4, label=leg)
+        else:
+            ax_a.plot(x_pos, ys, color=col, lw=2.0, marker=mk, ms=5.8, markeredgecolor="black", markeredgewidth=0.85, zorder=4, label=leg)
+        if mname in ("Early ECM & Integrin Priming", "De Novo Lipogenesis"):
+            ax_a.scatter([2.80], [float(mod_df.loc[mname, "6wk_Our_SE"])], facecolor="white", edgecolor=col, marker=mk, s=34, lw=1.4, zorder=5)
+    ax_a.annotate("Open = 6 wk SE/SC", xy=(2.80, -0.20), xytext=(3.55, -1.55),
+                  fontsize=7.3, color="#2B3640", arrowprops=dict(arrowstyle="->", color="#4B5563", lw=0.9, connectionstyle="arc3,rad=-0.16"))
+    ax_a.text(3.0, 2.66, "6-wk OVXE\ninflection", ha="center", va="top", fontsize=7.5, fontweight="bold", color="#7C4D00")
+    ax_a.set_xticks(x_pos); ax_a.set_xticklabels(x_lbls, fontsize=7.4)
+    ax_a.set_xlim(-0.35, 6.40); ax_a.set_ylim(-1.82, 2.75)
+    ax_a.yaxis.set_major_locator(FixedLocator([-1.5, -1.0, -0.5, 0.0, 0.5, 1.0, 1.5, 2.0, 2.5]))
+    ax_a.set_ylabel(r"Module mean log$_2$FC", fontsize=8.4, fontweight="bold")
+    ax_a.set_title("a   Cross-duration hepatic trajectories (7 cohorts)", loc="left", fontsize=9.6, fontweight="bold", pad=8)
+    ax_a.legend(loc="upper left", frameon=False, fontsize=7.1, handlelength=1.4, labelspacing=0.25)
+    despine(ax_a); ax_a.tick_params(labelsize=7.6)
 
-    # Panel d (top-right): External cohort directional concordance with our 1,568 OVXE/SC Liver DEGs
-    ax_b = fig.add_subplot(gs[0, 1])
+    # Panel b (top-mid): 6-wk OVXE vs 16-wk WDA Pre-Fibrotic ECM/Integrin Priming Scatter
+    ax_sc = fig.add_subplot(gs_top[0, 1])
+    early_ecm = ["SPP1", "COL1A1", "COL3A1", "COL6A1", "MMP2", "DES", "TGFB3", "ITGA8", "ITGA6", "PXN"]
+    late_fib = ["ACTA2", "TIMP1", "LOXL2", "TGFB1", "CCL2"]
+    ax_sc.axhline(0, color="#6B7280", ls="--", lw=0.9, zorder=1)
+    ax_sc.axvline(0, color="#6B7280", ls="--", lw=0.9, zorder=1)
+    ax_sc.axhspan(0, 3.8, xmin=0.22 / (1.80 + 0.22), xmax=1.0, color="#FDE8E8", alpha=0.28, zorder=0)
+    for genes_g, col, mk, lbl in [
+        (early_ecm, RED, "s", "6-wk ECM/integrin (9/10 up)"),
+        (late_fib, VIOLET, "D", "Late myofib. (6-wk NS)"),
+    ]:
+        xs = [gene_df.loc[g, "6wk_Our_OVXE_LFC"] for g in genes_g]
+        ys = [gene_df.loc[g, "16wk_WDA_M_LFC"] for g in genes_g]
+        ax_sc.scatter(xs, ys, color=col, marker=mk, s=38, edgecolor="black", lw=0.85, zorder=4, label=lbl)
+    key_lbls = {
+        "CCL2":   ( 0.06, -0.05, "left"),
+        "TIMP1":  (-0.06,  0.18, "right"),
+        "ACTA2":  (-0.06, -0.08, "right"),
+        "COL3A1": ( 0.06,  0.05, "left"),
+        "COL1A1": ( 0.06,  0.22, "left"),
+        "ITGA8":  (-0.06, -0.18, "right"),
+        "SPP1":   ( 0.00,  0.34, "center"),
+        "MMP2":   ( 0.06,  0.14, "left"),
+        "DES":    ( 0.00, -0.42, "center"),
+        "TGFB3":  (-0.06,  0.25, "right"),
+    }
+    for g, (dx, dy, ha) in key_lbls.items():
+        x = gene_df.loc[g, "6wk_Our_OVXE_LFC"]
+        y = gene_df.loc[g, "16wk_WDA_M_LFC"]
+        ax_sc.text(x + dx, y + dy, f"${g[0] + g[1:].lower()}$", fontsize=7.4, ha=ha, va="center", color=INK, zorder=5)
+    ax_sc.set_xlim(-0.22, 1.80); ax_sc.set_ylim(-0.52, 3.75)
+    ax_sc.xaxis.set_major_locator(FixedLocator([0.0, 0.5, 1.0, 1.5]))
+    ax_sc.yaxis.set_major_locator(FixedLocator([0.0, 1.0, 2.0, 3.0]))
+    ax_sc.set_xlabel(r"6-wk OVXE/SC log$_2$FC", fontsize=8.2, fontweight="bold")
+    ax_sc.set_ylabel(r"16-wk WDA log$_2$FC", fontsize=8.2, fontweight="bold")
+    ax_sc.set_title("b   Pre-fibrotic priming vs 16-wk WDA", loc="left", fontsize=9.6, fontweight="bold", pad=8)
+    ax_sc.legend(loc="upper left", frameon=False, fontsize=7.1, handletextpad=0.25)
+    despine(ax_sc); ax_sc.tick_params(labelsize=7.6)
+
+    # Panel c (top-right): Global OVXE-DEG directional concordance across 7 external cohorts
+    ax_b = fig.add_subplot(gs_top[0, 2])
     ext_c = conc_df[~conc_df["Cohort"].isin(["6wk_Our_OVXE", "6wk_Our_SE"])].copy()
     short_lbls = {
         "10d_NIAAA_M": "10d+B (M, GSE346368)",
@@ -213,17 +283,17 @@ def build_fig_s19():
         v = r["rho_our_DEGs"]
         ag = r["sign_agree_our_DEGs"] * 100
         if v >= 0:
-            ax_b.text(v + 0.008, yi, f"{v:+.2f} ({ag:.0f}%)", va="center", ha="left", fontsize=7.6, fontweight="bold" if v > 0.09 else "normal", color=INK)
+            ax_b.text(v + 0.008, yi, f"{v:+.2f} ({ag:.0f}%)", va="center", ha="left", fontsize=7.2, fontweight="bold" if v > 0.09 else "normal", color=INK)
         else:
-            ax_b.text(v - 0.008, yi, f"{v:+.2f} ({ag:.0f}%)", va="center", ha="right", fontsize=7.6, color=INK)
-    ax_b.set_yticks(yb); ax_b.set_yticklabels(ext_c["s_lbl"], fontsize=8.0)
-    ax_b.set_xlim(-0.22, 0.39)
-    ax_b.set_xlabel(r"Spearman $\rho$ across 1,568 OVXE/SC DEGs (% sign agree)", fontsize=8.2, fontweight="bold")
-    ax_b.set_title("d   Global OVXE-DEG concordance across cohorts", loc="left", fontsize=9.8, fontweight="bold", pad=8)
-    despine(ax_b)
+            ax_b.text(v - 0.008, yi, f"{v:+.2f} ({ag:.0f}%)", va="center", ha="right", fontsize=7.2, color=INK)
+    ax_b.set_yticks(yb); ax_b.set_yticklabels(ext_c["s_lbl"], fontsize=7.4)
+    ax_b.set_xlim(-0.23, 0.42)
+    ax_b.set_xlabel(r"Spearman $\rho$ across 1,568 DEGs (% agree)", fontsize=8.0, fontweight="bold")
+    ax_b.set_title("c   Global OVXE-DEG concordance", loc="left", fontsize=9.6, fontweight="bold", pad=8)
+    despine(ax_b); ax_b.tick_params(labelsize=7.5)
 
-    # Panel e (bottom full width): Complete 9-Cohort x 31-Gene Hepatic log2FC Matrix
-    ax_c = fig.add_subplot(gs[1, :])
+    # Panel d (bottom full width): Complete 9-Cohort x 31-Gene Hepatic log2FC Matrix
+    ax_c = fig.add_subplot(gs[1, 0])
     hm_cols = ["10d_NIAAA_M", "10d_NIAAA_F", "3wk_LDC_F", "5wk_LDC_Rat", "6wk_Our_SE", "6wk_Our_OVXE", "8wk_LDC_F", "16wk_WDA_M", "34wk_EtOH_F"]
     hm_lbls = [
         "10d+B (M) — GSE346368", "10d+B (F*) — GSE280478", "3 wk (F) — GSE221713",
@@ -274,7 +344,7 @@ def build_fig_s19():
     for sp in ax_c.spines.values(): sp.set_visible(True); sp.set_linewidth(1.6)
     cax = fig.add_axes([0.964, 0.12, 0.011, 0.36])
     cb = fig.colorbar(im, cax=cax); cb.set_label(r"log$_2$FC (±3)", fontsize=8.8, fontweight="bold")
-    ax_c.set_title("e   Gene-level hepatic log$_2$FC progression across 9 cohorts (*within-cohort BH FDR < 0.05; ND = unprobed/not detected)",
+    ax_c.set_title("d   Gene-level hepatic log$_2$FC progression across 9 cohorts (*within-cohort BH FDR < 0.05; ND = unprobed/not detected)",
                    loc="left", fontsize=10.2, fontweight="bold", pad=28)
 
     out_p = FIG / "FigS19_Lobular_CrossDuration_Matrix_2026-12-29"

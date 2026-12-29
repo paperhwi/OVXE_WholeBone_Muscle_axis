@@ -211,8 +211,8 @@ def audit_docx(path: Path, expect_inline_figs: int):
         "Figure 4f",
         "Figure 6e",
         "Figure 6f",
-        "Figure 7d,f",
-        "Figure 7e",
+        "Figure 7a,d",
+        "Figure 7e,f",
         "Figure S15d",
         "Figure S18",
         "Figure S19",
@@ -243,7 +243,7 @@ def audit_main_figs():
                 assert im.mode == "RGB", f"{fn}: mode={im.mode}"
     with fitz.open(MAIN_PREV) as prev:
         assert len(prev) == 8, f"Expected 8 preview pages, got {len(prev)}"
-    for pdf_fn in ("Fig2_2026-12-29.pdf", "Fig4_2026-12-29.pdf", "Fig5_2026-12-29.pdf", "Fig6_2026-12-29.pdf", "Fig7_2026-12-29.pdf", "Fig8_2026-12-29.pdf"):
+    for pdf_fn in ("Fig2_2026-12-29.pdf", "Fig4_2026-12-29.pdf", "Fig5_2026-12-29.pdf", "Fig6_2026-12-29.pdf", "Fig8_2026-12-29.pdf"):
         with fitz.open(OUT_ROOT / "figures_main" / pdf_fn) as d:
             txt_inf = d[0].get_text("text", clip=fitz.INFINITE_RECT(), flags=0)
             check_forbidden(txt_inf, pdf_fn)
@@ -254,12 +254,10 @@ def audit_main_figs():
                 assert "Mef2a" in txt_inf and "Ppara" in txt_inf and "FAP % adj" in txt_inf
             if "Fig6" in pdf_fn:
                 assert "JAK-STAT" in txt_inf and "CompPC1" in txt_inf
-            if "Fig7" in pdf_fn:
-                assert "Cross-duration" in txt_inf and "0.0005" in txt_inf and "16-wk WDA" in txt_inf
             if "Fig8" in pdf_fn:
                 for g in ("A1bg", "Prg4", "Hyal1", "Cd14", "Timp3", "Chad", "Nucb2", "Ahsg"):
                     assert g in txt_inf, f"Missing {g} in Fig 8!"
-    print(f"PASS MAIN FIGS: 8 TIFFs @ 600 dpi / 174.0 mm RGB LZW + Preview PDF (8 pp) + 0 vector leaks (all 6 rebuilt vector PDFs audited)")
+    print(f"PASS MAIN FIGS: 8 TIFFs @ 600 dpi / 174.0 mm RGB LZW + Preview PDF (8 pp) + 0 vector leaks (all 5 rebuilt vector PDFs audited)")
 
 
 def audit_pdf_deep(path: Path, label: str, required_substrings: list[str] = ()):
@@ -322,7 +320,7 @@ def main():
             "Figure S18",
             "Figure S19",
             "DWLS-NNLS",
-            "nine-cohort",
+            "GSE269058",
         ],
     )
     with fitz.open(SIFIG_PDF) as d_si:
