@@ -9,6 +9,7 @@ Outputs:
   - additional_analyses_2026-12-29/tables/10b_MultiOrgan_Postn_SplicingFactor_Correlations.csv
   - additional_analyses_2026-12-29/tables/10c_MultiOrgan_Postn_PerRat_PN4_TPM.csv
   - additional_analyses_2026-12-29/tables/10d_R21_MultiTissue_Postn_Dlk1_Survey.csv
+  - additional_analyses_2026-12-29/tables/10e_FiveMuscle_BoneProximity_Postn_Audit.csv
 """
 from __future__ import annotations
 
@@ -245,3 +246,113 @@ if r21_p.exists():
     sub_r21.to_csv(OUT_TAB / "10d_R21_MultiTissue_Postn_Dlk1_Survey.csv", index=False)
 else:
     print("R21 table not found at expected path.")
+
+# ==============================================================================
+# 6. DEFINITIVE NucDESeq2 5-MUSCLE BONE PROXIMITY vs POSTN RESPONSIVENESS AUDIT
+# ==============================================================================
+print("\n=== 6. FIVE-MUSCLE BONE PROXIMITY vs LOCAL POSTN & DOWNSTREAM RESPONSIVENESS (NucDESeq2, n=1/grp) ===")
+R21_RAW_P = Path(r"D:\HN00222960\outputs\R21FNQ0722_40Tissue_Alignment_Quant_SNP_2026-12-01\quantification\R21FNQ0722_40samples_Raw_Counts.tsv")
+NICHENET_P = Path(r"D:\HN00222960\outputs\BM_Secretory_Factors_Link_2026-10-28\resources\NicheNet_v2_mouse_top250_targets_rat.csv.gz")
+TA_DE_P = Path(r"D:\HN00222960\outputs\DryLab_Complete_2026-11-18\de_qc\results\TA_primary__OVXE_vs_SC.csv.gz")
+AX4_P = Path(r"D:\HN00222960\outputs\FiveMuscle_BoneSecretome_Axis_Analysis_2026-12-01\tables\11_Definitive_FourCanonical_Axes_NucDESeq2_5Muscles.csv")
+
+MUSCLES_5 = ["TA", "Femoral", "EDL", "Soleus", "Gastroc"]
+ANAT_5 = {
+    "TA":      ("Rank 3: Direct Shaft (Tibia)", 3, 1, 530, 44.4),
+    "Femoral": ("Rank 3: Direct Shaft (Femur)", 3, 1, 2200, 79.6),
+    "EDL":     ("Rank 2: Deep-Adjacent (Ant. Tib/Fib)", 2, 0, 130, 72.2),
+    "Soleus":  ("Rank 2: Deep-Adjacent (Post. Tib/Fib)", 2, 0, 115, 0.4),
+    "Gastroc": ("Rank 1: Superficial / Bone-Distant", 1, 0, 1450, 67.7),
+}
+
+rc5 = pd.read_csv(R21_RAW_P, sep="\t")
+gid_map5 = rc5.dropna(subset=["Gene_Symbol"]).drop_duplicates("Gene_ID").set_index("Gene_ID")["Gene_Symbol"].to_dict()
+sids20_5 = [f"{g}_{r}_{mu}" for mu in MUSCLES_5 for g, r in [("SC", 390), ("SE", 397), ("OVXC", 401), ("OVXE", 399)]]
+sids15_5 = [f"{g}_{r}_{mu}" for mu in MUSCLES_5 for g, r in [("SC", 390), ("OVXC", 401), ("OVXE", 399)]]
+nuc5 = rc5[(rc5["GTF_Chrom"] != "chrM") & (rc5["gene_biotype"] == "protein_coding")].dropna(subset=["Gene_Symbol"]).groupby("Gene_Symbol")[sids20_5].sum()
+
+def _deseq_norm(mat: pd.DataFrame) -> pd.DataFrame:
+    M = mat.to_numpy(float)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        geo = np.exp(np.nanmean(np.where(M > 0, np.log(M), np.nan), axis=1))
+    valid = np.all(M > 0, axis=1) & (geo >= 10)
+    sf = np.median(M[valid] / geo[valid, None], axis=0)
+    sf = sf / np.exp(np.mean(np.log(sf)))
+    return pd.DataFrame(M / sf[None, :], index=mat.index, columns=mat.columns)
+
+l2_20_5 = np.log2(_deseq_norm(nuc5) + 1.0)
+expr5 = nuc5[sids15_5].mean(axis=1) >= 20
+b_sol5 = l2_20_5["SE_397_Soleus"] - l2_20_5["SC_390_Soleus"]
+b_gas5 = l2_20_5["SC_390_Gastroc"] - l2_20_5["OVXC_401_Gastroc"]
+alpha_gas5 = float(np.dot(b_sol5[expr5], b_gas5[expr5]) / np.dot(b_sol5[expr5], b_sol5[expr5]))
+
+lfc_oesc5, lfc_ocsc5, lfc_oeoc5 = {}, {}, {}
+for mu in MUSCLES_5:
+    cols = [f"SC_390_{mu}", f"OVXC_401_{mu}", f"OVXE_399_{mu}"]
+    lm = np.log2(_deseq_norm(nuc5[cols]) + 1.0)
+    lfc_oesc5[mu] = lm[f"OVXE_399_{mu}"] - lm[f"SC_390_{mu}"]
+    lfc_ocsc5[mu] = lm[f"OVXC_401_{mu}"] - lm[f"SC_390_{mu}"]
+    lfc_oeoc5[mu] = lm[f"OVXE_399_{mu}"] - lm[f"OVXC_401_{mu}"]
+lfc_oesc5["Gastroc_BAdj"] = lfc_oesc5["Gastroc"] + alpha_gas5 * b_sol5
+lfc_ocsc5["Gastroc_BAdj"] = lfc_ocsc5["Gastroc"] + alpha_gas5 * b_sol5
+
+nn5 = pd.read_csv(NICHENET_P)
+nn5["Target_Symbol"] = nn5["target_rat_GeneID"].map(gid_map5)
+postn_tgts5 = set(nn5[(nn5["ligand_mouse"].str.lower() == "postn") & nn5["Target_Symbol"].notna()]["Target_Symbol"].unique())
+
+def _nn_postn_z(lfc_s: pd.Series) -> float:
+    bg = lfc_s.loc[expr5].dropna()
+    in_t = bg.index.isin(postn_tgts5)
+    x, y = bg[in_t].values, bg[~in_t].values
+    u, _ = stats.mannwhitneyu(x, y, alternative="two-sided")
+    n1, n2 = len(x), len(y)
+    return float((u - n1 * n2 / 2.0) / np.sqrt(n1 * n2 * (n1 + n2 + 1.0) / 12.0))
+
+ax4 = pd.read_csv(AX4_P).set_index("Axis").loc["Axis4_POSTN_DKK3_WNT_ECM"]
+clean_cols5 = {
+    "TA": ["SC_390_TA", "OVXC_401_TA", "OVXE_399_TA"],
+    "Femoral": ["SC_390_Femoral", "OVXC_401_Femoral", "OVXE_399_Femoral"],
+    "EDL": ["SC_390_EDL", "OVXC_401_EDL", "OVXE_399_EDL"],
+    "Soleus": ["SC_390_Soleus", "OVXC_401_Soleus", "OVXE_399_Soleus"],
+    "Gastroc": ["OVXC_401_Gastroc", "OVXE_399_Gastroc"],
+}
+rows5 = []
+for mu in MUSCLES_5:
+    key_oe = "Gastroc_BAdj" if mu == "Gastroc" else mu
+    prox_lbl, rank, shaft, mass, myh4 = ANAT_5[mu]
+    ax4_pct_col = "Gastroc_BAdj_SignPct" if mu == "Gastroc" else f"{mu}_SignPct"
+    ax4_dir_col = "Gastroc_BAdj_Dir" if mu == "Gastroc" else f"{mu}_Dir"
+    rows5.append({
+        "Muscle": mu,
+        "Bone_Prox_Class": prox_lbl,
+        "Bone_Prox_Rank": rank,
+        "Direct_Periosteal_Shaft": shaft,
+        "Est_Mass_mg": mass,
+        "Myh4_TypeIIb_Pct": myh4,
+        "Base_Postn_l2": float(l2_20_5.loc["Postn", clean_cols5[mu]].mean()),
+        "Base_Itgav_l2": float(l2_20_5.loc["Itgav", clean_cols5[mu]].mean()),
+        "Base_Itgb1_l2": float(l2_20_5.loc["Itgb1", clean_cols5[mu]].mean()),
+        "Base_Itgb5_l2": float(l2_20_5.loc["Itgb5", clean_cols5[mu]].mean()),
+        "Base_Itgb3_l2": float(l2_20_5.loc["Itgb3", clean_cols5[mu]].mean()),
+        "LocalPostn_OESC_l2FC": float(lfc_oesc5[key_oe]["Postn"]),
+        "LocalPostn_OCSC_l2FC": float(lfc_ocsc5[key_oe]["Postn"]),
+        "LocalPostn_OEOC_l2FC": float(lfc_oeoc5[mu]["Postn"]),
+        "Itgav_OEOC_l2FC": float(lfc_oeoc5[mu]["Itgav"]),
+        "Itgb5_OEOC_l2FC": float(lfc_oeoc5[mu]["Itgb5"]),
+        "Ptk2_OESC_l2FC": float(lfc_oesc5[key_oe]["Ptk2"]),
+        "Ptk2_OEOC_l2FC": float(lfc_oeoc5[mu]["Ptk2"]),
+        "Postn_NicheNet_Z_OESC": _nn_postn_z(lfc_oesc5[key_oe]),
+        "Postn_NicheNet_Z_OCSC": _nn_postn_z(lfc_ocsc5[key_oe]),
+        "Postn_NicheNet_Z_OEOC": _nn_postn_z(lfc_oeoc5[mu]),
+        "Axis4_SignPct_OESC": float(ax4[ax4_pct_col]),
+        "Axis4_Dir_OESC": float(ax4[ax4_dir_col]),
+    })
+df5_prox = pd.DataFrame(rows5)
+df5_prox.to_csv(OUT_TAB / "10e_FiveMuscle_BoneProximity_Postn_Audit.csv", index=False)
+print(df5_prox[["Muscle","Bone_Prox_Rank","Est_Mass_mg","Myh4_TypeIIb_Pct","LocalPostn_OESC_l2FC","LocalPostn_OEOC_l2FC","Postn_NicheNet_Z_OESC","Postn_NicheNet_Z_OCSC","Postn_NicheNet_Z_OEOC","Axis4_SignPct_OESC"]].round(2).to_string(index=False))
+for tr in ["Bone_Prox_Rank", "Direct_Periosteal_Shaft", "Est_Mass_mg", "Myh4_TypeIIb_Pct"]:
+    r1 = stats.spearmanr(df5_prox[tr], df5_prox["LocalPostn_OEOC_l2FC"])[0]
+    r2 = stats.spearmanr(df5_prox[tr], df5_prox["LocalPostn_OESC_l2FC"])[0]
+    r3 = stats.spearmanr(df5_prox[tr], df5_prox["Postn_NicheNet_Z_OESC"])[0]
+    r4 = stats.spearmanr(df5_prox[tr], df5_prox["Postn_NicheNet_Z_OEOC"])[0]
+    print(f"  5-muscle Spearman ({tr:23s}): LocalPostn OE/OC={r1:+.2f}, OE/SC={r2:+.2f} | PostnNN_Z OE/SC={r3:+.2f}, OE/OC={r4:+.2f}")

@@ -38,7 +38,9 @@ SCRIPTS_DIR = Path(__file__).resolve().parent
 OUT_ROOT = SCRIPTS_DIR.parent
 
 SUB_DOCX = OUT_ROOT / "JCSM_Manuscript_2026-12-29_FourOrgan_PostValidationScenario_Submission.docx"
-FIG_DOCX = OUT_ROOT / "JCSM_Manuscript_2026-12-29_FourOrgan_PostValidationScenario_WithFigures.docx"
+_FIG_ALT = OUT_ROOT / "JCSM_Manuscript_2026-12-29_FourOrgan_PostValidationScenario_WithFigures_2026-12-30.docx"
+_FIG_DEF = OUT_ROOT / "JCSM_Manuscript_2026-12-29_FourOrgan_PostValidationScenario_WithFigures.docx"
+FIG_DOCX = _FIG_ALT if (_FIG_ALT.exists() and (not _FIG_DEF.exists() or _FIG_ALT.stat().st_mtime > _FIG_DEF.stat().st_mtime)) else _FIG_DEF
 APP_PDF = OUT_ROOT / "JCSM_Supporting_Appendices_S1-S3_and_References_2026-12-29.pdf"
 SIFIG_PDF = OUT_ROOT / "JCSM_Supporting_Figures_S1-S19_2026-12-29.pdf"
 MAIN_ZIP = OUT_ROOT / "JCSM_Figures_1-8_2026-12-29_600dpi_TIFF.zip"
@@ -212,6 +214,10 @@ def audit_docx(path: Path, expect_inline_figs: int):
         "93.7",
         "29.3",
         "1,254",
+        "bone proximity",
+        "+3.00",
+        "−1.53",
+        "surface-to-volume",
         "Figure 4e",
         "Figure 4f",
         "Figure 6e",
@@ -317,6 +323,9 @@ def main():
             "1,253.6",
             "0/66",
             "6/9",
+            "−1.86",
+            "+4.91",
+            "surface-to-volume",
         ],
     )
     audit_pdf_deep(
