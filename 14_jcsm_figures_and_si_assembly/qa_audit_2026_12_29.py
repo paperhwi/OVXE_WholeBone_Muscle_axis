@@ -207,6 +207,11 @@ def audit_docx(path: Path, expect_inline_figs: int):
         "CollecTRI",
         "Figure 2e",
         "Figure 2f",
+        "Figure S1e",
+        "85.4",
+        "93.7",
+        "29.3",
+        "1,254",
         "Figure 4e",
         "Figure 4f",
         "Figure 6e",
@@ -249,7 +254,8 @@ def audit_main_figs():
             check_forbidden(txt_inf, pdf_fn)
             if "Fig2" in pdf_fn:
                 assert "Periosteal / Fibro-OB" in txt_inf and "Fibro-OP" not in txt_inf
-                assert "Twist1" in txt_inf and "0.972" in txt_inf
+                assert "85.4" in txt_inf and "93.7" in txt_inf and "29.3" in txt_inf and "1,254" in txt_inf
+                assert "0/24 PN1" in txt_inf and "6/9 PN1" in txt_inf and "ND" in txt_inf
             if "Fig4" in pdf_fn:
                 assert "Mef2a" in txt_inf and "Ppara" in txt_inf and "FAP % adj" in txt_inf
             if "Fig6" in pdf_fn:
@@ -308,6 +314,9 @@ def main():
             "GSE269058",
             "GSE239714",
             "GSE346368",
+            "1,253.6",
+            "0/66",
+            "6/9",
         ],
     )
     audit_pdf_deep(
@@ -315,11 +324,14 @@ def main():
         required_substrings=[
             "Figures S1–S19",
             "3/5 decreased",
+            "Figure S1",
+            "four-cohort consensus",
             "Figure S15",
             "Figure S17",
             "Figure S18",
             "Figure S19",
             "DWLS-NNLS",
+            "0.972",
             "GSE269058",
         ],
     )

@@ -7,6 +7,7 @@ Builds the two clean, non-redundant consolidated SI reference figures (S18 & S19
       c: Liver HSC-%-adjusted DESeq2 survival (1,298 DEGs incl. Col1a1, nitrogen, Srebf1, Lifr, Crat)
       d: 4-organ DWLS-NNLS cell-fraction trajectories (Liver Periportal %, TA Fast Type II %,
          vWAT Adipocyte %, Bone Periosteal %)
+      e: Orthogonal bone muscle carry-over validation (NNLS SkeletalMuscle % vs muscle133_z, r = 0.912, rho = 0.972)
   - FigS19_CrossDuration_Liver_Benchmark_2026-12-29 (.png/.pdf):
       a: Cross-duration hepatic pathway trajectories (10d+B -> 40 wk across 7 public cohorts)
       b: 6-wk OVXE vs 16-wk WDA pre-fibrotic ECM/integrin priming scatter (9/10 up vs delayed myofib.)
@@ -52,18 +53,20 @@ def build_fig_s18():
     fgen = pd.read_csv(TAB / "08f_4Organ_FlagshipGenes_CompAdjusted_DESeq2.csv")
     fspec = pd.read_csv(TAB / "08g_Targeted_TA_FAP_and_Liver_HSC_DESeq2.csv")
     frac = pd.read_csv(TAB / "08a_4Organ_BulkDeconv_PerRat_Fractions.csv")
+    bm_meta = pd.read_csv(r"D:\HN00222960\outputs\DryLab_Complete_2026-11-18\de_qc\metadata\BM_primary_metadata.csv")
 
     org_order = ["WholeBone_n12", "TA_n12", "vWAT_n8", "Liver_n11"]
     org_short = {"WholeBone_n12": "Bone", "TA_n12": "TA", "vWAT_n8": "vWAT", "Liver_n11": "Liver"}
     cols_8 = [(o, c) for c in ["OVXE_vs_SC", "OVXE_vs_OVXC"] for o in org_order]
     col_lbls = [f"{org_short[o]}\n({'OE/SC' if c=='OVXE_vs_SC' else 'OE/OC'})" for o, c in cols_8]
 
-    fig = plt.figure(figsize=(13.6, 8.8), facecolor="white")
-    gs = fig.add_gridspec(2, 2, width_ratios=[1.08, 1.16], height_ratios=[1.16, 0.92],
-                          wspace=0.30, hspace=0.42, left=0.09, right=0.955, top=0.93, bottom=0.09)
+    fig = plt.figure(figsize=(15.2, 9.0), facecolor="white")
+    gs = fig.add_gridspec(2, 1, height_ratios=[1.16, 0.94], hspace=0.40, left=0.075, right=0.96, top=0.935, bottom=0.085)
+    gs_top = gs[0, 0].subgridspec(1, 2, width_ratios=[1.05, 1.18], wspace=0.28)
+    gs_bot = gs[1, 0].subgridspec(1, 3, width_ratios=[1.08, 1.48, 0.84], wspace=0.30)
 
     # Panel a: PROGENy 14 Pathways x 8 columns
-    ax_a = fig.add_subplot(gs[0, 0])
+    ax_a = fig.add_subplot(gs_top[0, 0])
     pw_order = ["PI3K", "JAK-STAT", "Androgen", "EGFR", "TGFb", "Hypoxia", "p53",
                 "Trail", "NFkB", "MAPK", "VEGF", "Estrogen", "WNT", "TNFa"]
     mat_a = np.zeros((len(pw_order), len(cols_8)))
@@ -89,7 +92,7 @@ def build_fig_s18():
     cb_a.set_label("MLM t (±7)", fontsize=7.8); cb_a.ax.tick_params(labelsize=7.2)
 
     # Panel b: CollecTRI 16 anchor TFs x 8 columns
-    ax_b = fig.add_subplot(gs[0, 1])
+    ax_b = fig.add_subplot(gs_top[0, 1])
     tf_order = ["Runx2", "Twist1", "Stat5a", "Stat5b", "Cebpa", "Cebpb",
                 "Mef2a", "Foxo3", "Myc", "Nfe2l2", "Srebf1", "Srebf2", "Nfkb1", "Rela", "Hif1a", "Nr1i2"]
     mat_b = np.full((len(tf_order), len(cols_8)), np.nan)
@@ -119,7 +122,7 @@ def build_fig_s18():
     cb_b.set_label("ULM t (±5.5)", fontsize=7.8); cb_b.ax.tick_params(labelsize=7.2)
 
     # Panel c: Liver HSC-%-Adjusted DESeq2 Retention (1,298 DEGs)
-    ax_c = fig.add_subplot(gs[1, 0])
+    ax_c = fig.add_subplot(gs_bot[0, 0])
     lv_ord = ["Sds", "Gpt", "Gls2", "Col1a1", "Srebf1", "Fasn", "Lifr", "Ghr", "Nucb2", "A1bg", "Crat"][::-1]
     lv_b = fgen[(fgen["Run"] == "Liver_n11") & (fgen["Gene_Symbol"].isin(lv_ord))].set_index("Gene_Symbol").loc[lv_ord]
     lv_h = fspec[(fspec["Organ"] == "Liver_n11") & (fspec["Gene_Symbol"].isin(lv_ord))].set_index("Gene_Symbol").loc[lv_ord]
@@ -140,7 +143,7 @@ def build_fig_s18():
     despine(ax_c)
 
     # Panel d: 4-organ DWLS-NNLS cell-fraction trajectories (Liver Periportal %, TA Fast II %, vWAT Adipocyte %, Bone Periosteal %)
-    gs_d = gs[1, 1].subgridspec(1, 4, wspace=0.36)
+    gs_d = gs_bot[0, 1].subgridspec(1, 4, wspace=0.34)
     grp_ord = ["SC", "SE", "OVXC", "OVXE"]
     grp_cols = {"SC": BLUE, "SE": TEAL, "OVXC": AMBER, "OVXE": RED}
     deconv_d = [
@@ -160,8 +163,27 @@ def build_fig_s18():
         ax.set_xticks(range(4)); ax.set_xticklabels(["SC", "SE", "OC", "OE"], fontsize=7.0)
         if k == 0: ax.set_ylabel("DWLS-NNLS share (%)", fontsize=8.0, fontweight="bold")
         pref = "d   " if k == 0 else ""
-        ax.set_title(f"{pref}{ttl}", loc="left", fontsize=7.1, fontweight="bold", pad=6)
+        ax.set_title(f"{pref}{ttl}", loc="left", fontsize=7.0, fontweight="bold", pad=6)
         despine(ax); ax.tick_params(axis="y", labelsize=7.2)
+
+    # Panel e: Orthogonal Bone Muscle Carry-Over Validation (NNLS SkeletalMuscle % vs muscle133_z)
+    ax_e = fig.add_subplot(gs_bot[0, 2])
+    bm_sm = frac[(frac["Organ"] == "WholeBone_n12") & (frac["CellType"] == "SkeletalMuscle")].merge(bm_meta[["sample", "muscle133_z"]], on="sample")
+    for gname in grp_ord:
+        s = bm_sm[bm_sm["group"] == gname]
+        ax_e.scatter(s["muscle133_z"], s["Pct_DWLS"], s=42, color=grp_cols[gname], edgecolor="black", lw=0.9, label=gname, zorder=4)
+    m_sl, b_ic = np.polyfit(bm_sm["muscle133_z"], bm_sm["Pct_DWLS"], 1)
+    xs = np.linspace(bm_sm["muscle133_z"].min() - 0.12, bm_sm["muscle133_z"].max() + 0.12, 40)
+    ax_e.plot(xs, m_sl * xs + b_ic, ls="--", lw=1.4, color="black", zorder=2)
+    ax_e.text(0.05, 0.94, r"$r = 0.912$, $\rho = 0.972$" + "\n" + r"$P = 1.3 \times 10^{-7}$", transform=ax_e.transAxes,
+              fontsize=8.0, fontweight="bold", color=NAVY, va="top", ha="left")
+    ax_e.set_ylim(-0.8, 25.0)
+    ax_e.yaxis.set_major_locator(FixedLocator([0, 5, 10, 15, 20, 25]))
+    ax_e.set_xlabel("muscle133_z carry-over score", fontsize=8.2, fontweight="bold")
+    ax_e.set_ylabel("NNLS muscle (%)", fontsize=8.2, fontweight="bold")
+    ax_e.set_title("e   Bone carry-over validation (n = 12)", loc="left", fontsize=9.2, fontweight="bold", pad=8)
+    ax_e.legend(loc="lower right", frameon=False, ncol=2, fontsize=7.4, handletextpad=0.25, columnspacing=0.7)
+    despine(ax_e); ax_e.tick_params(labelsize=7.6)
 
     out_p = FIG / "FigS18_Full_Regulatory_Deconv_2026-12-29"
     finalize_figure(fig, out_p, formats=("png", "pdf"), dpi=300)
