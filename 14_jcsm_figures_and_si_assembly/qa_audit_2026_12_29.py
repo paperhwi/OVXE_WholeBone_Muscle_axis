@@ -40,7 +40,7 @@ OUT_ROOT = SCRIPTS_DIR.parent
 SUB_DOCX = OUT_ROOT / "JCSM_Manuscript_2026-12-29_FourOrgan_PostValidationScenario_Submission.docx"
 FIG_DOCX = OUT_ROOT / "JCSM_Manuscript_2026-12-29_FourOrgan_PostValidationScenario_WithFigures.docx"
 APP_PDF = OUT_ROOT / "JCSM_Supporting_Appendices_S1-S3_and_References_2026-12-29.pdf"
-SIFIG_PDF = OUT_ROOT / "JCSM_Supporting_Figures_S1-S22_2026-12-29.pdf"
+SIFIG_PDF = OUT_ROOT / "JCSM_Supporting_Figures_S1-S19_2026-12-29.pdf"
 MAIN_ZIP = OUT_ROOT / "JCSM_Figures_1-8_2026-12-29_600dpi_TIFF.zip"
 MAIN_PREV = OUT_ROOT / "JCSM_Figures_1-8_2026-12-29_Review_Preview.pdf"
 
@@ -89,6 +89,8 @@ FORBIDDEN_PATTERNS = [
     r"4\s+filtered\s+DEGs",
     r"Without\s+muscle133_z\s+adjustment",
     r"unadjusted\s+whole-bone\s+sensitivity",
+    r"Figure\s+S2[012]\b",
+    r"Figures\s+S20",
 ]
 
 
@@ -193,7 +195,7 @@ def audit_docx(path: Path, expect_inline_figs: int):
                 for m in re.finditer(r"\bFigure\s+([1-8])\b", t):
                     assert int(m.group(1)) <= sec_fig, f"Forward jump: Fig {m.group(1)} in Sec {sec_fig}"
 
-    # Verify auto-extracted Methods metadata, Analysis 1, Analysis 4 & FAO note present
+    # Verify auto-extracted Methods metadata, promoted Main panels (2e-f, 4e-f, 6e-f, 7d-f) & streamlined SI (S1-S19)
     for req_m in (
         "Illumina NovaSeq X Plus",
         "Trimmomatic v0.38",
@@ -203,14 +205,22 @@ def audit_docx(path: Path, expect_inline_figs: int):
         "Python 3.11.15",
         "PROGENy",
         "CollecTRI",
-        "Figure S20",
-        "Figure S21",
+        "Figure 2e",
+        "Figure 2f",
+        "Figure 4e",
+        "Figure 4f",
+        "Figure 6e",
+        "Figure 6f",
+        "Figure 7d,f",
+        "Figure 7e",
+        "Figure S15d",
+        "Figure S18",
+        "Figure S19",
         "0.972",
         "0/88",
         "Cpt1b",
         "Crat",
         "mitigating small-sample single-gene noise",
-        "Figure S22",
         "GSE269058",
         "inflection",
     ):
@@ -233,16 +243,23 @@ def audit_main_figs():
                 assert im.mode == "RGB", f"{fn}: mode={im.mode}"
     with fitz.open(MAIN_PREV) as prev:
         assert len(prev) == 8, f"Expected 8 preview pages, got {len(prev)}"
-    for pdf_fn in ("Fig2_2026-12-29.pdf", "Fig5_2026-12-29.pdf", "Fig8_2026-12-29.pdf"):
+    for pdf_fn in ("Fig2_2026-12-29.pdf", "Fig4_2026-12-29.pdf", "Fig5_2026-12-29.pdf", "Fig6_2026-12-29.pdf", "Fig7_2026-12-29.pdf", "Fig8_2026-12-29.pdf"):
         with fitz.open(OUT_ROOT / "figures_main" / pdf_fn) as d:
             txt_inf = d[0].get_text("text", clip=fitz.INFINITE_RECT(), flags=0)
             check_forbidden(txt_inf, pdf_fn)
             if "Fig2" in pdf_fn:
                 assert "Periosteal / Fibro-OB" in txt_inf and "Fibro-OP" not in txt_inf
+                assert "Twist1" in txt_inf and "0.972" in txt_inf
+            if "Fig4" in pdf_fn:
+                assert "Mef2a" in txt_inf and "Ppara" in txt_inf and "FAP % adj" in txt_inf
+            if "Fig6" in pdf_fn:
+                assert "JAK-STAT" in txt_inf and "CompPC1" in txt_inf
+            if "Fig7" in pdf_fn:
+                assert "Cross-duration" in txt_inf and "0.0005" in txt_inf and "16-wk WDA" in txt_inf
             if "Fig8" in pdf_fn:
                 for g in ("A1bg", "Prg4", "Hyal1", "Cd14", "Timp3", "Chad", "Nucb2", "Ahsg"):
                     assert g in txt_inf, f"Missing {g} in Fig 8!"
-    print(f"PASS MAIN FIGS: 8 TIFFs @ 600 dpi / 174.0 mm RGB LZW + Preview PDF (8 pp) + 0 vector leaks")
+    print(f"PASS MAIN FIGS: 8 TIFFs @ 600 dpi / 174.0 mm RGB LZW + Preview PDF (8 pp) + 0 vector leaks (all 6 rebuilt vector PDFs audited)")
 
 
 def audit_pdf_deep(path: Path, label: str, required_substrings: list[str] = ()):
@@ -296,17 +313,20 @@ def main():
         ],
     )
     audit_pdf_deep(
-        SIFIG_PDF, "Supporting Figures S1-S22",
+        SIFIG_PDF, "Supporting Figures S1-S19",
         required_substrings=[
-            "Figures S1–S22",
+            "Figures S1–S19",
             "3/5 decreased",
+            "Figure S15",
+            "Figure S17",
+            "Figure S18",
             "Figure S19",
-            "Figure S20",
-            "Figure S21",
-            "Figure S22",
             "DWLS-NNLS",
+            "nine-cohort",
         ],
     )
+    with fitz.open(SIFIG_PDF) as d_si:
+        assert len(d_si) == 20, f"Expected exact 20 pages (Cover + S1-S19), got {len(d_si)}"
     print("\n=== ALL 2026-12-29 QA GATES PASSED 100% ===")
 
 
