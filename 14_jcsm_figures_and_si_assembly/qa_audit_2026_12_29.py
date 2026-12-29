@@ -261,11 +261,11 @@ def audit_main_figs():
             if "Fig2" in pdf_fn:
                 assert "Periosteal / Fibro-OB" in txt_inf and "Fibro-OP" not in txt_inf
                 assert "85.4" in txt_inf and "93.7" in txt_inf and "29.3" in txt_inf and "1,254" in txt_inf
-                assert "0/24 PN1" in txt_inf and "6/9 PN1" in txt_inf and "612→568" in txt_inf and "33→175" in txt_inf and "ND" in txt_inf
+                assert "0/24 PN1" in txt_inf and "6/9 PN1" in txt_inf and "****" in txt_inf and "flat 643 TPM" in txt_inf and "ND" in txt_inf
             if "Fig4" in pdf_fn:
                 assert "Mef2a" in txt_inf and "Ppara" in txt_inf and "FAP % adj" in txt_inf
             if "Fig5" in pdf_fn:
-                assert "+3.00" in txt_inf and "+4.91" in txt_inf and "1.53" in txt_inf and "1.86" in txt_inf and "bone proximity" in txt_inf
+                assert "+3.00" in txt_inf and "+4.91" in txt_inf and "1.53" in txt_inf and "1.86" in txt_inf and "direct periosteal" in txt_inf
             if "Fig6" in pdf_fn:
                 assert "JAK-STAT" in txt_inf and "CompPC1" in txt_inf
             if "Fig8" in pdf_fn:

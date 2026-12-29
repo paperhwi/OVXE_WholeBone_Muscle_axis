@@ -9,7 +9,7 @@ Builds the fully audited & upgraded 2026-12-29 Main Figures (Figs. 1-8, exact 17
       * c: Primary bone cell-of-origin (5-atlas consensus, 17/20 vs 0/13, Periosteal / Fibro-OB fixed)
       * d: Cross-species replication across 4 whole-bone cohorts (Cohen's d)
       * e (END): Whole-bone secreted-isoform dominance — Postn PN4 (85.4 ± 4.5%) & Dlk1 cleavable Ex5 (93.7 ± 8.5%)
-      * f (END): Cross-organ Postn comparison (Bone vs TA vs clean vWAT vs Liver) — PN4 isoform share & single-molecule phasing (top) + actual SC vs OVXE secretable PN4-TPM expression levels & osteolytic protease niche (bottom)
+      * f (END): Cross-organ Postn comparison (Bone vs TA vs clean vWAT vs Liver) — PN4 isoform share & single-molecule phasing (top, ****P < 0.0001) + OVXE/SC log2FC & osteolytic protease niche (bottom)
   - Fig 4 (UPGRADED a-f, 174 x 238 mm): Vector 4a-d + PROMOTED:
       * e: TA composition-adjusted DESeq2 (Primary vs +Mouse FAP % vs +Rat Fast Type II %)
       * f: TA upstream TF regulators (CollecTRI) & replicated FAO/mitophagy DEGs
@@ -248,61 +248,59 @@ def build_fig2() -> Path:
               fontsize=7.75, fontweight="bold", va="top", ha="left", color=INK)
     row1_doc = fig_to_fitz(fig1)
 
-    # 4) Build Row 4 (Panels e & f — Bone Postn PN4 / Dlk1 Ex5 dominance & Cross-organ Postn specificity): 493.23 x 226 pt
+    # 4) Build Row 4 (Panels e & f — Bone Postn PN4 / Dlk1 Ex5 dominance & Cross-organ Postn specificity): 493.23 x 238 pt
     init_panel_style(font_size=7.6)
     iso_sum = pd.read_csv(ADD_TAB / "10a_MultiOrgan_Postn_Dlk1_Isoform_Summary.csv").set_index("Organ")
     iso_rat = pd.read_csv(ADD_TAB / "10c_MultiOrgan_Postn_PerRat_PN4_TPM.csv")
 
-    H_ROW4 = 228.0
+    H_ROW4 = 238.0
     fig4 = plt.figure(figsize=(W_PT / 72.0, H_ROW4 / 72.0), facecolor="white")
-    gs4 = fig4.add_gridspec(1, 2, width_ratios=[0.94, 1.18], wspace=0.28, left=0.095, right=0.978, top=0.895, bottom=0.132)
-    gs_e = gs4[0, 0].subgridspec(2, 1, hspace=0.58, height_ratios=[1.0, 1.0])
-    gs_f = gs4[0, 1].subgridspec(2, 1, hspace=0.58, height_ratios=[1.04, 1.0])
+    gs4 = fig4.add_gridspec(1, 2, width_ratios=[0.93, 1.19], wspace=0.27, left=0.095, right=0.980, top=0.880, bottom=0.125)
+    gs_e = gs4[0, 0].subgridspec(2, 1, hspace=0.72, height_ratios=[1.0, 1.0])
+    gs_f = gs4[0, 1].subgridspec(2, 1, hspace=0.66, height_ratios=[1.08, 0.96])
 
     grp_ord = ["SC", "SE", "OVXC", "OVXE"]
     grp_cols = {"SC": BLUE, "SE": TEAL, "OVXC": AMBER, "OVXE": RED}
     bone_r = iso_rat[iso_rat["organ"] == "WholeBone"]
 
-    # Panel e-top: Whole-bone Postn PN4 (ΔEx17/ΔEx21) % across SC, SE, OVXC, OVXE
+    # Panel e-top: Whole-bone Postn PN4 (ΔEx17/ΔEx21) % across SC, SE, OVXC, OVXE (NO overlapping box inside bars!)
     ax_e1 = fig4.add_subplot(gs_e[0, 0])
     means_p = [bone_r[bone_r["group"] == g]["pn4_ind_pct"].mean() for g in grp_ord]
     xg = np.arange(4)
-    ax_e1.bar(xg, means_p, width=0.58, color=[grp_cols[g] for g in grp_ord], edgecolor="black", lw=0.95, alpha=0.85, zorder=2)
+    ax_e1.bar(xg, means_p, width=0.56, color=[grp_cols[g] for g in grp_ord], edgecolor="black", lw=0.95, alpha=0.88, zorder=2)
     for gi, g in enumerate(grp_ord):
         vals = bone_r[bone_r["group"] == g]["pn4_ind_pct"].values
         jit = np.linspace(-0.13, 0.13, len(vals))
-        ax_e1.scatter(gi + jit, vals, s=22, color="white", edgecolor="black", lw=0.9, zorder=4)
-        ax_e1.text(gi, max(vals) + 4.5, f"{means_p[gi]:.1f}%", ha="center", va="bottom", fontsize=6.6, fontweight="bold", color=INK)
-    ax_e1.axhline(50, color="#6B7280", ls="--", lw=0.85, zorder=1)
-    ax_e1.text(0.03, 0.12, "Bone mean 85.4 ± 4.5%\n(0/24 full-length PN1)", transform=ax_e1.transAxes,
-               fontsize=6.5, fontweight="bold", color="#7F1D1D", va="bottom", ha="left",
-               bbox=dict(boxstyle="round,pad=0.22", facecolor="white", edgecolor="#D1D5DB", alpha=0.90, lw=0.6))
-    ax_e1.set_xticks(xg); ax_e1.set_xticklabels(grp_ord, fontsize=7.0, fontweight="bold")
-    ax_e1.set_ylim(0, 118); ax_e1.yaxis.set_major_locator(FixedLocator([0, 25, 50, 75, 100]))
-    ax_e1.set_ylabel("PN4 share (%)", fontsize=7.2, fontweight="bold")
-    ax_e1.set_title(r"Whole-bone $\mathit{Postn}$ secreted PN4 ($\Delta$Ex17/21)", loc="left", fontsize=7.55, fontweight="bold", pad=5)
-    despine(ax_e1); ax_e1.tick_params(labelsize=6.9)
+        ax_e1.scatter(gi + jit, vals, s=21, color="white", edgecolor="black", lw=0.85, zorder=4)
+        ax_e1.text(gi, max(vals) + 4.5, f"{means_p[gi]:.1f}%", ha="center", va="bottom", fontsize=6.5, fontweight="bold", color=INK)
+    ax_e1.axhline(50, color="#6B7280", ls="--", lw=0.8, zorder=1)
+    ax_e1.set_xticks(xg); ax_e1.set_xticklabels(grp_ord, fontsize=6.9, fontweight="bold")
+    ax_e1.set_ylim(0, 122); ax_e1.yaxis.set_major_locator(FixedLocator([0, 25, 50, 75, 100]))
+    ax_e1.set_ylabel("PN4 share (%)", fontsize=7.1, fontweight="bold")
+    ax_e1.set_title(r"Whole-bone $\mathit{Postn}$ secreted PN4 ($\Delta$Ex17/21)", loc="left", fontsize=7.45, fontweight="bold", pad=12)
+    ax_e1.text(0.0, 1.03, "Mean 85.4 ± 4.5%  ·  0/24 full-length PN1", transform=ax_e1.transAxes,
+               fontsize=6.45, fontweight="bold", color="#7F1D1D", va="bottom", ha="left")
+    despine(ax_e1); ax_e1.tick_params(labelsize=6.8)
 
     # Panel e-bottom: Whole-bone Dlk1 ADAM17-cleavable Ex5 (DLK1-A) % across SC, SE, OVXC, OVXE
     ax_e2 = fig4.add_subplot(gs_e[1, 0])
     means_d = [bone_r[bone_r["group"] == g]["dlk1_cleavable_pct"].mean() for g in grp_ord]
-    ax_e2.bar(xg, means_d, width=0.58, color=[grp_cols[g] for g in grp_ord], edgecolor="black", lw=0.95, alpha=0.85, zorder=2)
+    ax_e2.bar(xg, means_d, width=0.56, color=[grp_cols[g] for g in grp_ord], edgecolor="black", lw=0.95, alpha=0.88, zorder=2)
     for gi, g in enumerate(grp_ord):
         vals = bone_r[bone_r["group"] == g]["dlk1_cleavable_pct"].values
         jit = np.linspace(-0.13, 0.13, len(vals))
-        ax_e2.scatter(gi + jit, vals, s=22, color="white", edgecolor="black", lw=0.9, zorder=4)
-        ax_e2.text(gi, max(vals) + 4.5, f"{means_d[gi]:.1f}%", ha="center", va="bottom", fontsize=6.6, fontweight="bold", color=INK)
-    ax_e2.axhline(50, color="#6B7280", ls="--", lw=0.85, zorder=1)
-    ax_e2.text(0.03, 0.12, "Bone mean 93.7 ± 8.5%\n(med. 100%; Adam17 102 TPM)", transform=ax_e2.transAxes,
-               fontsize=6.4, fontweight="bold", color=NAVY, va="bottom", ha="left",
-               bbox=dict(boxstyle="round,pad=0.22", facecolor="white", edgecolor="#D1D5DB", alpha=0.90, lw=0.6))
-    ax_e2.set_xticks(xg); ax_e2.set_xticklabels(grp_ord, fontsize=7.0, fontweight="bold")
-    ax_e2.set_ylim(0, 118); ax_e2.yaxis.set_major_locator(FixedLocator([0, 25, 50, 75, 100]))
-    ax_e2.set_ylabel("Cleavable Ex5 (%)", fontsize=7.2, fontweight="bold")
-    ax_e2.set_title(r"Whole-bone $\mathit{Dlk1}$ ADAM17-cleavable Ex5", loc="left", fontsize=7.55, fontweight="bold", pad=5)
-    despine(ax_e2); ax_e2.tick_params(labelsize=6.9)
+        ax_e2.scatter(gi + jit, vals, s=21, color="white", edgecolor="black", lw=0.85, zorder=4)
+        ax_e2.text(gi, max(vals) + 4.5, f"{means_d[gi]:.1f}%", ha="center", va="bottom", fontsize=6.5, fontweight="bold", color=INK)
+    ax_e2.axhline(50, color="#6B7280", ls="--", lw=0.8, zorder=1)
+    ax_e2.set_xticks(xg); ax_e2.set_xticklabels(grp_ord, fontsize=6.9, fontweight="bold")
+    ax_e2.set_ylim(0, 122); ax_e2.yaxis.set_major_locator(FixedLocator([0, 25, 50, 75, 100]))
+    ax_e2.set_ylabel("Cleavable Ex5 (%)", fontsize=7.1, fontweight="bold")
+    ax_e2.set_title(r"Whole-bone $\mathit{Dlk1}$ ADAM17-cleavable Ex5", loc="left", fontsize=7.45, fontweight="bold", pad=12)
+    ax_e2.text(0.0, 1.03, "Mean 93.7 ± 8.5%  ·  med. 100% (Adam17 102 TPM)", transform=ax_e2.transAxes,
+               fontsize=6.35, fontweight="bold", color=NAVY, va="bottom", ha="left")
+    despine(ax_e2); ax_e2.tick_params(labelsize=6.8)
 
-    # Panel f-top: Cross-Organ Postn PN4 Isoform Share & Single-Molecule Phasing (Bone vs TA vs vWAT vs Liver)
+    # Panel f-top: Cross-Organ Postn PN4 Isoform Share & Single-Molecule Phasing (star bracket **** cleanly clear!)
     ax_f1 = fig4.add_subplot(gs_f[0, 0])
     org_keys = ["WholeBone", "TA", "vWAT", "Liver"]
     org_lbls = ["Whole Bone\n(n = 12)", "TA Muscle\n(n = 12)", "Clean vWAT\n(n = 8)", "Liver\n(n = 11)"]
@@ -310,88 +308,73 @@ def build_fig2() -> Path:
     xo = np.arange(4)
     for oi, (ok, col) in enumerate(zip(org_keys, org_cols)):
         if ok == "Liver":
-            ax_f1.bar(oi, 14.0, width=0.58, facecolor="#F3F4F6", edgecolor="#9CA3AF", hatch="///", lw=0.8, zorder=2)
-            ax_f1.text(oi, 18.0, "ND\n(0 TPM)", ha="center", va="bottom", fontsize=6.5, fontweight="bold", color=MUTED)
+            ax_f1.bar(oi, 14.0, width=0.56, facecolor="#F3F4F6", edgecolor="#9CA3AF", hatch="///", lw=0.8, zorder=2)
+            ax_f1.text(oi, 19.0, "ND\n(0 TPM)", ha="center", va="bottom", fontsize=6.4, fontweight="bold", color=MUTED)
         else:
             vals = iso_rat[iso_rat["organ"] == ok]["pn4_ind_pct"].dropna().values
             mn = float(np.mean(vals))
-            ax_f1.bar(oi, mn, width=0.58, color=col, edgecolor="black", lw=0.95, alpha=0.86, zorder=2)
-            jit = np.linspace(-0.18, 0.18, len(vals))
-            ax_f1.scatter(oi + jit, vals, s=16, color="white", edgecolor="black", lw=0.75, zorder=4)
+            ax_f1.bar(oi, mn, width=0.56, color=col, edgecolor="black", lw=0.95, alpha=0.88, zorder=2)
+            jit = np.linspace(-0.17, 0.17, len(vals))
+            ax_f1.scatter(oi + jit, vals, s=15, color="white", edgecolor="black", lw=0.72, zorder=4)
             ph_txt = {
                 "WholeBone": f"{mn:.1f}%\n(0/24 PN1)",
                 "TA":        f"{mn:.1f}%\n(6/9 PN1)",
                 "vWAT":      f"{mn:.1f}%\n(0/66 PN1)",
             }[ok]
-            y_txt = 84.5 if ok == "TA" else (96.5 if ok == "WholeBone" else 99.5)
-            ax_f1.text(oi, y_txt, ph_txt, ha="center", va="bottom", fontsize=6.2,
+            y_txt = 84.5 if ok == "TA" else (96.0 if ok == "WholeBone" else 100.0)
+            ax_f1.text(oi, y_txt, ph_txt, ha="center", va="bottom", fontsize=6.1,
                        fontweight="bold" if ok in ("WholeBone", "TA") else "normal",
                        color="#7F1D1D" if ok == "WholeBone" else (NAVY if ok == "TA" else INK))
-    ax_f1.plot([0, 0, 1, 1], [120.5, 125.0, 125.0, 120.5], color="black", lw=0.95)
-    ax_f1.text(0.5, 126.0, r"$P = 4.7 \times 10^{-5}$", ha="center", va="bottom", fontsize=6.55, fontweight="bold", color=INK)
+    # Star significance bracket cleanly clear above all labels (y = 132..138 in 0..158 axis!)
+    ax_f1.plot([0, 0, 1, 1], [131.0, 137.0, 137.0, 131.0], color="black", lw=0.95)
+    ax_f1.text(0.5, 137.5, "****", ha="center", va="bottom", fontsize=8.2, fontweight="bold", color=INK)
     ax_f1.axhline(50, color="#6B7280", ls="--", lw=0.8, zorder=1)
-    ax_f1.set_xticks(xo); ax_f1.set_xticklabels(org_lbls, fontsize=6.6, fontweight="bold")
-    ax_f1.set_ylim(0, 144); ax_f1.yaxis.set_major_locator(FixedLocator([0, 25, 50, 75, 100]))
-    ax_f1.set_ylabel("PN4 share (%)", fontsize=7.2, fontweight="bold")
-    ax_f1.set_title(r"Cross-organ $\mathit{Postn}$ PN4 share & phasing", loc="left", fontsize=7.55, fontweight="bold", pad=5)
-    despine(ax_f1); ax_f1.tick_params(labelsize=6.8)
+    ax_f1.set_xticks(xo); ax_f1.set_xticklabels(org_lbls, fontsize=6.5, fontweight="bold")
+    ax_f1.set_ylim(0, 158); ax_f1.yaxis.set_major_locator(FixedLocator([0, 25, 50, 75, 100]))
+    ax_f1.set_ylabel("PN4 share (%)", fontsize=7.1, fontweight="bold")
+    ax_f1.set_title(r"Cross-organ $\mathit{Postn}$ PN4 share & phasing (****P < 0.0001)", loc="left", fontsize=7.25, fontweight="bold", pad=6)
+    despine(ax_f1); ax_f1.tick_params(labelsize=6.7)
 
-    # Panel f-bottom: Actual secretable Postn PN4-TPM (SC vs OVXE) & osteolytic protease niche across all 4 organs!
+    # Panel f-bottom: Restored OVXE vs SC Postn log2FC & Bone-Specific Osteolytic Protease Niche (spacious, 0 overlaps!)
     ax_f2 = fig4.add_subplot(gs_f[1, 0])
-    sc_cols = ["#F4B6B2", "#A9CBE8", "#F7D98C", "#E5E7EB"]
-    oe_cols = [RED, NAVY, AMBER, GRAY]
-    bw = 0.34
-    for oi, ok in enumerate(org_keys):
+    org_rev = ["Liver", "vWAT", "TA", "WholeBone"]
+    lbl_rev = ["Liver", "Clean vWAT", "TA Muscle", "Whole Bone"]
+    col_rev = [GRAY, AMBER, BLUE, RED]
+    yf = np.arange(4)
+    ax_f2.axvline(0, color="black", lw=0.95)
+    for yi, (ok, col) in enumerate(zip(org_rev, col_rev)):
         row = iso_sum.loc[ok]
         prot_sum = row["Ctsk_TPM"] + row["Mmp13_TPM"] + row["Mmp9_TPM"] + row["Phex_TPM"]
         if ok == "Liver":
-            ax_f2.bar(oi, 78.0, width=0.58, facecolor="#F3F4F6", edgecolor="#9CA3AF", hatch="///", lw=0.8, zorder=2)
-            ax_f2.text(oi, 96.0, f"ND (0 TPM)\nProt. {prot_sum:.1f}", ha="center", va="bottom",
-                       fontsize=5.9, style="italic", color=MUTED)
+            ax_f2.text(0.14, yi, f"ND (0 TPM)  |  prot. {prot_sum:.1f} TPM", va="center", ha="left",
+                       fontsize=6.25, style="italic", color=MUTED)
         else:
-            sub_o = iso_rat[iso_rat["organ"] == ok]
-            v_sc = sub_o[sub_o["group"] == "SC"]["pn4_tpm"].values
-            v_oe = sub_o[sub_o["group"] == "OVXE"]["pn4_tpm"].values
-            m_sc, m_oe = float(np.mean(v_sc)), float(np.mean(v_oe))
-            ax_f2.bar(oi - bw/2, m_sc, width=bw, color=sc_cols[oi], edgecolor="black", lw=0.85, hatch="///", zorder=2,
-                      label="SC" if oi == 0 else None)
-            ax_f2.bar(oi + bw/2, m_oe, width=bw, color=oe_cols[oi], edgecolor="black", lw=0.95, zorder=2,
-                      label="OVXE" if oi == 0 else None)
-            j_sc = np.linspace(-0.07, 0.07, len(v_sc)) if len(v_sc) > 1 else np.array([0.0])
-            j_oe = np.linspace(-0.07, 0.07, len(v_oe)) if len(v_oe) > 1 else np.array([0.0])
-            ax_f2.scatter(oi - bw/2 + j_sc, v_sc, s=13, color="white", edgecolor="black", lw=0.7, zorder=4)
-            ax_f2.scatter(oi + bw/2 + j_oe, v_oe, s=13, color="white", edgecolor="black", lw=0.7, zorder=4)
+            lfc = float(row["Postn_DESeq2_OESC_log2FC"])
+            ax_f2.barh(yi, lfc, height=0.56, color=col, edgecolor="black", lw=0.95, zorder=3)
             if ok == "WholeBone":
-                lbl_top = f"33→175 (+5.3×)\n+2.61** | Prot. 1,254"
-                ax_f2.text(oi + 0.05, max(v_oe) + 32.0, lbl_top, ha="center", va="bottom",
-                           fontsize=5.85, fontweight="bold", color="#7F1D1D")
+                txt_r = f"+{lfc:.2f}** (ΔPN4 +142; prot. {prot_sum:,.0f})"
+                ax_f2.text(lfc + 0.12, yi, txt_r, va="center", ha="left", fontsize=6.2, fontweight="bold", color="#7F1D1D")
             elif ok == "TA":
-                lbl_top = f"15→9 (NS)\n−0.40 | Prot. {prot_sum:.1f}"
-                ax_f2.text(oi, max(max(v_sc), max(v_oe)) + 36.0, lbl_top, ha="center", va="bottom",
-                           fontsize=5.8, color=NAVY)
-            else:  # vWAT
-                lbl_top = f"612→568 (flat)\n−0.06 NS | Prot. {prot_sum:.1f}"
-                ax_f2.text(oi, max(max(v_sc), max(v_oe)) + 30.0, lbl_top, ha="center", va="bottom",
-                           fontsize=5.8, color=INK)
-    ax_f2.set_xticks(xo); ax_f2.set_xticklabels(org_lbls, fontsize=6.4, fontweight="bold")
-    ax_f2.set_ylim(0, 935)
-    ax_f2.yaxis.set_major_locator(FixedLocator([0, 200, 400, 600, 800]))
-    ax_f2.set_ylabel("Secreted PN4-TPM", fontsize=7.0, fontweight="bold")
-    ax_f2.set_title(r"Actual PN4-TPM (SC vs OVXE) & osteolytic proteases", loc="left", fontsize=7.35, fontweight="bold", pad=5)
-    from matplotlib.patches import Patch
-    leg_h = [
-        Patch(facecolor="#E5E7EB", edgecolor="black", hatch="///", lw=0.75, label="SC"),
-        Patch(facecolor="#4B5563", edgecolor="black", lw=0.75, label="OVXE"),
-    ]
-    ax_f2.legend(handles=leg_h, loc="upper left", frameon=False, ncol=2, fontsize=6.2, handlelength=1.1, columnspacing=0.7, handletextpad=0.3)
+                txt_r = f"{lfc:.2f} NS (ΔPN4 −6; prot. {prot_sum:.1f})"
+                ax_f2.text(0.14, yi, txt_r, va="center", ha="left", fontsize=6.15, color=NAVY)
+            else:
+                txt_r = f"{lfc:.2f} NS (flat 643 TPM; prot. {prot_sum:.1f})"
+                ax_f2.text(0.14, yi, txt_r, va="center", ha="left", fontsize=6.15, color=INK)
+    ax_f2.set_yticks(yf); ax_f2.set_yticklabels(lbl_rev, fontsize=6.85, fontweight="bold")
+    ax_f2.get_yticklabels()[3].set_color("#7F1D1D")
+    ax_f2.set_ylim(-0.68, 3.65)
+    ax_f2.set_xlim(-0.85, 6.85)
+    ax_f2.xaxis.set_major_locator(FixedLocator([0, 1, 2, 3]))
+    ax_f2.set_xlabel(r"OVXE/SC $\mathit{Postn}$ log$_2$FC  (prot. = $\mathit{Ctsk}$+$\mathit{Mmp13}$+$\mathit{Mmp9}$+$\mathit{Phex}$ TPM)", fontsize=6.45, fontweight="bold")
+    ax_f2.set_title(r"Only Bone pairs OVXE $\mathit{Postn}$ surge with protease niche", loc="left", fontsize=7.3, fontweight="bold", pad=6)
     despine(ax_f2); ax_f2.tick_params(labelsize=6.7)
 
     fig4.text(0.008, 0.962, "e", fontsize=11.0, fontweight="bold", va="top", ha="left", color="black")
-    fig4.text(0.472, 0.962, "f", fontsize=11.0, fontweight="bold", va="top", ha="left", color="black")
+    fig4.text(0.470, 0.962, "f", fontsize=11.0, fontweight="bold", va="top", ha="left", color="black")
     row4_doc = fig_to_fitz(fig4)
 
-    # 5) Assemble single crisp 493.23 x 722 pt (174.0 x 254.7 mm) page with razor-sharp left-column alignment (a, b, c, e)
-    H_TOT = 722.0
+    # 5) Assemble single crisp 493.23 x 730 pt (174.0 x 257.5 mm) page with razor-sharp left-column alignment (a, b, c, e)
+    H_TOT = 730.0
     out_doc = fitz.open()
     pg = out_doc.new_page(width=W_PT, height=H_TOT)
     pg.show_pdf_page(fitz.Rect(0, 0, W_PT, H_ROW1), row1_doc, 0)
@@ -612,36 +595,41 @@ def build_fig5() -> Path:
     ax_c2.legend(loc="lower right", frameon=False, fontsize=6.2, handlelength=1.1, labelspacing=0.2)
     despine(ax_c2); ax_c2.tick_params(labelsize=6.7)
 
-    # Sub-panel under d: Local muscle Postn expression by Bone Proximity (OVXE/OVXC zero-batch & OVXE/SC)
+    # Sub-panel under d: Local muscle Postn expression by Bone Proximity (crystal-clear anatomical labels, NO cryptic R1/R2/R3!)
     ax_d2 = fig5s.add_subplot(gs5[0, 1])
     ord_d = ["Femoral", "TA", "Soleus", "EDL", "Gastroc"]
-    lbl_d = ["Femoral (R3)", "TA (R3)", "Soleus (R2)", "EDL (R2)", "Gastroc* (R1)"]
+    lbl_d = ["Femoral (shaft)", "TA (shaft)", "Soleus (deep)", "EDL (deep)", "Gastroc* (distant)"]
     yd = np.arange(5)
     lp_2h = [float(p5m.loc[m, "LocalPostn_OEOC_l2FC"]) for m in ord_d]
     lp_oe = [float(p5m.loc[m, "LocalPostn_OESC_l2FC"]) for m in ord_d]
     cols_2h = [RED if m in ("TA", "Femoral") else NAVY for m in ord_d]
     cols_oe = ["#F4B6B2" if m in ("TA", "Femoral") else "#9DC3E6" for m in ord_d]
-    ax_d2.barh(yd + hc/2, lp_2h, height=hc, color=cols_2h, edgecolor="black", lw=0.75, label="OVXE/OVXC")
-    ax_d2.barh(yd - hc/2, lp_oe, height=hc, color=cols_oe, edgecolor="black", lw=0.75, hatch="///", label="OVXE/SC")
+    ax_d2.barh(yd + hc/2, lp_2h, height=hc, color=cols_2h, edgecolor="black", lw=0.75)
+    ax_d2.barh(yd - hc/2, lp_oe, height=hc, color=cols_oe, edgecolor="black", lw=0.75, hatch="///")
     ax_d2.axvline(0, color="black", lw=0.9)
-    ax_d2.axhline(1.5, color="#6B7280", ls="--", lw=0.8)
+    ax_d2.axhline(1.5, color="#6B7280", ls="--", lw=0.85)
     for yi, v2 in enumerate(lp_2h):
         ax_d2.text(v2 + (0.09 if v2 >= 0 else -0.09), yi + hc/2, f"{v2:+.2f}",
                    va="center", ha="left" if v2 >= 0 else "right", fontsize=6.2,
                    fontweight="bold", color="#7F1D1D" if yi <= 1 else NAVY)
-    ax_d2.set_yticks(yd); ax_d2.set_yticklabels(lbl_d, fontsize=6.8, fontweight="bold")
+    # Crystal-clear anatomical group callouts in empty quadrants (zero overlap!)
+    ax_d2.text(-2.65, 2.05, "Non-shaft\n(no periosteal contact)", ha="left", va="bottom",
+               fontsize=5.75, fontweight="bold", color=NAVY)
+    ax_d2.text(0.16, 0.55, "Bone-shaft\n(direct periosteal\ncontact)", ha="left", va="center",
+               fontsize=5.8, fontweight="bold", color="#7F1D1D")
+    ax_d2.set_yticks(yd); ax_d2.set_yticklabels(lbl_d, fontsize=6.6, fontweight="bold")
     ax_d2.get_yticklabels()[0].set_color("#7F1D1D")
     ax_d2.get_yticklabels()[1].set_color("#7F1D1D")
-    ax_d2.set_xlim(-2.75, 2.85)
+    ax_d2.set_xlim(-2.78, 2.85)
     ax_d2.xaxis.set_major_locator(FixedLocator([-2, -1, 0, 1, 2]))
     ax_d2.set_xlabel(r"Local muscle $\mathit{Postn}$ log$_2$FC (prox. $\rho$=−0.95)", fontsize=6.8, fontweight="bold")
-    ax_d2.set_title(r"Local $\mathit{Postn}$ by bone proximity (R3 shaft ↓)", loc="left", fontsize=7.55, fontweight="bold", pad=5)
+    ax_d2.set_title(r"Local $\mathit{Postn}$: bone-shaft vs non-shaft", loc="left", fontsize=7.55, fontweight="bold", pad=5)
     from matplotlib.patches import Patch
     leg_d = [
         Patch(facecolor="#4B5563", edgecolor="black", lw=0.7, label="OE/OC"),
         Patch(facecolor="#D1D5DB", edgecolor="black", hatch="///", lw=0.7, label="OE/SC"),
     ]
-    ax_d2.legend(handles=leg_d, loc="lower right", frameon=False, fontsize=6.1, handlelength=1.1, labelspacing=0.2)
+    ax_d2.legend(handles=leg_d, loc="upper left", frameon=False, fontsize=6.0, handlelength=1.05, labelspacing=0.18)
     despine(ax_d2); ax_d2.tick_params(labelsize=6.7)
 
     sub5_doc = fig_to_fitz(fig5s)
