@@ -2,9 +2,9 @@
 
 Analysis, statistical audit, public-reference benchmarking, and publication figure-generation codebase for the four-organ rat study:
 
-> **Ovariectomy and ethanol polarise the bone secretome alongside pre-failure multi-organ metabolic decompensation**
+> **Bone and peripheral tissue responses to ovariectomy and chronic ethanol in female rats**
 
-> **Code-only repository:** Raw sequencing reads (FASTQ/BAM), gene expression matrices, targeted metabolomics sheets, unpublished manuscript text, and rendered binary figures are **not** included in this repository. All scripts contained here reproduce the computational analyses, sensitivity audits, external reference benchmarks, main figures (**Figures 1–8**), and supporting figures (**Supporting Information Figures S1–S16** and **Appendices S1–S2**).
+> **Code-only repository:** Raw sequencing reads (FASTQ/BAM), gene expression matrices, targeted metabolomics sheets, unpublished manuscript text, and rendered binary figures are **not** included in this repository. All scripts contained here reproduce the computational analyses, sensitivity audits, external reference benchmarks, main figures (**Figures 1–8**), and supporting figures (**Supporting Information Figures S1–S22** and **Appendices S1–S3**).
 
 ---
 
@@ -12,20 +12,24 @@ Analysis, statistical audit, public-reference benchmarking, and publication figu
 
 | Manuscript Item | Core Content | Reproducibility Folders |
 | :--- | :--- | :--- |
-| **Fig. 1** | Reserved layout for planned multi-organ phenotyping | `14_jcsm_figures_and_si_assembly/` |
-| **Fig. 2 & Fig. S1** | Muscle-adjusted whole-bone secretome (33 factors), 4-cohort vs 5-atlas bone single-cell origin (57,994 profiles), 4-week OVX reference | `01_preprocessing_and_de/`, `02_fig2_bone_secretome_and_osteoclast/`, `14_jcsm_figures_and_si_assembly/` |
-| **Fig. 3 & Fig. S2** | Rat femur osteoclast sub-clustering (`GSE343407`) & 21-day *ex vivo* osteoclast profiles (`n = 1/group`, descriptive) | `02_fig2_bone_secretome_and_osteoclast/`, `12_four_organ_logic_bridge_and_single_cell/`, `14_jcsm_figures_and_si_assembly/` |
-| **Fig. 4 & Figs. S3, S8c, S11, S12a, S16a** | Signed NicheNet (`Postn`, `Igf1_Proxy`), 7,305-term GO, matched-rat bone–TA correlations (`n = 10`), TA FAP ratios, skeletal-muscle `Postn` snRNA/scRNA (`GSM4331861`, `GSM4522964`, `GSE214892`, `GSE143437`) & female mouse comparator | `03_fig3_bone_ta_secretome_interaction/`, `09_ta_fap_and_wat_mechanism/`, `12_four_organ_logic_bridge_and_single_cell/`, `13_public_reference_benchmarks/`, `14_jcsm_figures_and_si_assembly/` |
+| **Fig. 1** | Factorial design, cohort QC summary and reserved phenotyping/histology layout | `14_jcsm_figures_and_si_assembly/` |
+| **Fig. 2 & Fig. S1** | Muscle-carry-over-adjusted (`muscle133_z`) whole-bone secretome (33 factors), 4-cohort vs 5-atlas bone single-cell origin (57,994 profiles), 4-week OVX reference | `01_preprocessing_and_de/`, `02_fig2_bone_secretome_and_osteoclast/`, `14_jcsm_figures_and_si_assembly/` |
+| **Fig. 3 & Fig. S2** | Rat femur osteoclast sub-clustering (`GSE343407`; whole-library QC denominator) & 21-day *ex vivo* osteoclast profiles (`n = 1/group`, descriptive) | `02_fig2_bone_secretome_and_osteoclast/`, `12_four_organ_logic_bridge_and_single_cell/`, `14_jcsm_figures_and_si_assembly/` |
+| **Fig. 4 & Figs. S3, S8c, S11, S12a, S16a** | Signed NicheNet (`Postn`, `Igf1_Proxy`), 7,305-term GO, matched-rat bone–TA correlations (`n = 10`), TA FAP ratios & *Dgat2*, skeletal-muscle `Postn` snRNA/scRNA (`GSM4331861`, `GSM4522964`, `GSE214892`, `GSE143437`) & female mouse comparator | `03_fig3_bone_ta_secretome_interaction/`, `09_ta_fap_and_wat_mechanism/`, `12_four_organ_logic_bridge_and_single_cell/`, `13_public_reference_benchmarks/`, `14_jcsm_figures_and_si_assembly/` |
 | **Fig. 5 & Fig. S4** | Five hindlimb muscles (Soleus, EDL, TA, Gastrocnemius, Femoral): myosin gradient, contractile/ECM shifts, acylcarnitines, ceramides, BCAAs | `04_fig4_five_muscle_comparison/`, `05_fig5_fig6_metabolomics_and_multiorgan/`, `14_jcsm_figures_and_si_assembly/` |
-| **Fig. 6 & Figs. S8a–b,d–e, S9, S12b, S16b–c** | In-range serum kynurenine & conjugated bile acids, TA myokines, clean vWAT (`n = 8`) DESeq2 & `camera` GR/catabolic enrichment, iWAT/BAT depots, periovarian adipose snRNA (`GSE176171`), common `n = 6` organ model | `05_fig5_fig6_metabolomics_and_multiorgan/`, `08_statistical_audit_and_sensitivity/`, `09_ta_fap_and_wat_mechanism/`, `12_four_organ_logic_bridge_and_single_cell/`, `13_public_reference_benchmarks/`, `14_jcsm_figures_and_si_assembly/` |
-| **Fig. 7 & Figs. S5, S7, S8f, S13, S14** | Spatially anchored periportal liver remodelling (`GSE192741` mouse Visium, 11 unique rats ANOVA), bone/TA/vWAT–liver confounder sensitivity, healthy Wistar rat Visium & `GSE33785` rat ethanol benchmarks | `07_supplementary_liver_wat_n3/`, `08_statistical_audit_and_sensitivity/`, `10_liver_visium_and_hepatokines/`, `12_four_organ_logic_bridge_and_single_cell/`, `13_public_reference_benchmarks/`, `14_jcsm_figures_and_si_assembly/` |
-| **Fig. 8 & Figs. S13c–d, S15** | 131 altered hepatokines, bone receptor mapping, 23/25 liver enzyme–metabolite coupling, tissue–serum concordance (+ 24-analyte common-panel sensitivity), serum/muscle amino acids & porcine arteriovenous gradients | `10_liver_visium_and_hepatokines/`, `12_four_organ_logic_bridge_and_single_cell/`, `13_public_reference_benchmarks/`, `14_jcsm_figures_and_si_assembly/` |
+| **Fig. 6 & Figs. S8a–b,d–e, S9, S12b, S16b–c** | In-range serum kynurenine & conjugated bile acids, TA myokines, clean vWAT (`n = 8`) DESeq2 & `camera` GR/catabolic enrichment (`m = 8`, FDR = 0.030), iWAT/BAT depots, periovarian adipose snRNA (`GSE176171`), common `n = 6` organ model | `05_fig5_fig6_metabolomics_and_multiorgan/`, `08_statistical_audit_and_sensitivity/`, `09_ta_fap_and_wat_mechanism/`, `12_four_organ_logic_bridge_and_single_cell/`, `13_public_reference_benchmarks/`, `14_jcsm_figures_and_si_assembly/` |
+| **Fig. 7 & Figs. S5, S7, S8f, S13, S14** | Spatially anchored periportal liver remodelling (`GSE192741` mouse Visium, 11 unique rats ANOVA), bone/TA/vWAT–liver confounder sensitivity (clean 3-panel `Fig. S13`), healthy Wistar rat Visium, `GSE33785` rat ethanol & `Willis 2026` female mouse benchmarks | `07_supplementary_liver_wat_n3/`, `08_statistical_audit_and_sensitivity/`, `10_liver_visium_and_hepatokines/`, `12_four_organ_logic_bridge_and_single_cell/`, `13_public_reference_benchmarks/`, `14_jcsm_figures_and_si_assembly/` |
+| **Fig. 8 & Figs. S13b–c, S15, S19** | 118 altered hepatokines (unique-rat `n = 11` model; 6 dual-contrast hits incl. *Hyal1*), bone receptor mapping, 17/20 QC-evaluable liver enzyme–metabolite pairs, tissue–serum concordance (+ 28-analyte common-panel sensitivity), serum/muscle amino acids & exploratory nitrogen hypothesis | `10_liver_visium_and_hepatokines/`, `12_four_organ_logic_bridge_and_single_cell/`, `13_public_reference_benchmarks/`, `14_jcsm_figures_and_si_assembly/` |
 | **Fig. S6** | 92-BAM germline SNP identity verification & within-animal circadian synchrony | `01_preprocessing_and_de/` |
 | **Fig. S10** | Natural-ageing and senescence negative control (`GSE132040`, 0/32 sets by `camera`) | `11_natural_aging_negative_control/` |
+| **Figs. S17–S18** | Direct 48-BAM splice-junction and protein-processing audit of 77 four-organ secreted candidates (*Postn* PN4/Ex23, *Dlk1* Ex5, *Igf1*, *Enpp2*, *Fndc5*, *Cxcl12*, *Spp1*, *Fgf13*) | `14_jcsm_figures_and_si_assembly/` |
+| **Fig. S20** | Unbiased 4-organ PROGENy pathway activity (MLM, top-500/100) & CollecTRI TF regulon (ULM, 502–524 TFs/organ) atlas | `15_regulatory_deconvolution_and_fao/` |
+| **Fig. S21** | 4-organ bulk deconvolution (inverse-variance DWLS-NNLS; relative-NNLS sensitivity `ρ = 0.958–0.993`), composition-adjusted `DESeq2` sensitivity & mitonuclear/FAO audit (`0/88` CAMERA negative control) | `15_regulatory_deconvolution_and_fao/` |
+| **Fig. S22** | Cross-duration hepatic transcriptional benchmarking (10 days to 40 weeks) across 7 public rodent ethanol cohorts (`GSE346368`, `GSE280478`, `GSE221713`, `GSE33785`, `GSE239714`, `GSE269058`, `Willis 2026`) | `16_cross_duration_liver_benchmarking/` |
 
 ---
 
-## Repository Structure (`01_` → `14_`)
+## Repository Structure (`01_` → `16_`)
 
 ### `01_preprocessing_and_de/` — Upstream Quantification, Germline SNP Identity Audit & Core DE
 - `prepare_inputs.py`, `run_unified_de.R`, `01_run_validated_reanalysis.py` — Primary `n = 3/group` multi-tissue count preparation, muscle-adjusted whole-bone DESeq2, and 33-factor secretome curation.
@@ -57,36 +61,46 @@ Analysis, statistical audit, public-reference benchmarking, and publication figu
 
 ### `09_ta_fap_and_wat_mechanism/` — TA FAP State Audit & vWAT Catabolic Mechanism (**Figs. 4d, 6b–c, S3b–c, S8a–c,e–f**)
 - `01_ta_fap_tierA_camera_and_ratios.R`, `02_plot_ta_fap_tierA_f4p.py`, `04_deseq2_only_vs_edger_camera_comparison.R`, `05_plot_deseq2_only_vs_edger_camera_f4p.py` — Pan-FAP normalised ratios (`log2(gene) − mean log2(Pdgfra, Cd34, Dcn)`, 20 ratios/contrast; `Sfrp2 +2.30, FDR = 0.029`) and `camera` tests across 8 TA stromal/immune modules (`0/40` FDR < 0.05).
-- `01_wat_massloss_camera_and_gene_audit.R`, `02_plot_wat_massloss_f4p.py` — Two-stage `OVXC/SC` vs `OVXE/OVXC` vWAT lipogenesis (`Scd/Scd2↓`) and glucocorticoid/catabolic `camera` module test (`FDR = 0.030`).
+- `01_wat_massloss_camera_and_gene_audit.R`, `02_plot_wat_massloss_f4p.py` — Two-stage `OVXC/SC` vs `OVXE/OVXC` vWAT lipogenesis (`Scd/Scd2↓`) and glucocorticoid/catabolic `camera` module test (`m = 8`, `FDR = 0.030`).
 
 ### `10_liver_visium_and_hepatokines/` — Spatially Anchored Liver Zonation & Hepatokines (**Figs. 7a–f, 8a–d, S5**)
-- `01_pillar1_liver_bone_secretome_reaudit.py`, `02_pillar2_3_liver_zonation_and_triad_relay.py`, `03_pillar4_5_6_metabolome_and_phenotype_audit.py`, `09_generate_fig3_spatial_zonation_f4p.py`, `10_spatial_visium_zonation_validation_and_fig7.py` — Mouse 10x Visium (`GSE192741`, 7,187 spots) 9-layer CV→PV zonation scoring, 11-rat additive two-way ANOVA, 131 altered hepatokines, bone receptor mapping, 23/25 curated enzyme–metabolite coupling, and 9-rat bone–liver module screens.
+- `01_pillar1_liver_bone_secretome_reaudit.py`, `02_pillar2_3_liver_zonation_and_triad_relay.py`, `03_pillar4_5_6_metabolome_and_phenotype_audit.py`, `09_generate_fig3_spatial_zonation_f4p.py`, `10_spatial_visium_zonation_validation_and_fig7.py` — Mouse 10x Visium (`GSE192741`, 7,187 spots) 9-layer CV→PV zonation scoring, 11-rat additive two-way ANOVA, unique-rat hepatokine screen (`118` DEGs), bone receptor mapping, QC-filtered enzyme–metabolite coupling (`17/20`), and 9-rat bone–liver module screens.
 
 ### `11_natural_aging_negative_control/` — Rodent Natural-Ageing Benchmark (**Fig. S10**)
 - `01_download_aging_benchmarks.py`, `02_run_accelerated_aging_audit.R`, `03_plot_aging_audit_figure.py` — Transcriptome-wide correlation and `limma-voom/camera` testing against `GSE132040` across 32 ageing/senescence gene sets in all four organs (`0/32` at FDR < 0.05).
 
 ### `12_four_organ_logic_bridge_and_single_cell/` — Four-Organ Sensitivity, Muscle `Postn` snRNA/scRNA & External Rodent Cell Atlases (**Figs. S11–S13**)
-- `01_pillar1_four_organ_factorial_and_systemic_confounder_audit.R`, `02_pillar2_portal_vwat_and_ta_to_liver_bridges.py`, `03_pillar3_visium_spatial_receptors_hepatokines_sulfur.py`, `04_pillar4_wholebody_biochemical_flux_circuits.py`, `05_pillar5_osteoclast_clastokine_4organ_specificity_pancreas.py` — Expression-filtered four-organ factorial interaction audit (`Fig. S13a`), circadian/glucocorticoid confounder adjustment across TA/vWAT/bone–liver pairs (`Fig. S13b`, `TA Pla2g2c–GH–STAT5`, 18-pair GR sensitivity), 10,002-orthologue Visium gradients (`Fig. S13c`), sulfur/nitrogen circuits (`Fig. S13d`, `Fig. 8e–f`), and 4-organ secretome specificity (`11/33` highest in bone).
+- `01_pillar1_four_organ_factorial_and_systemic_confounder_audit.R`, `02_pillar2_portal_vwat_and_ta_to_liver_bridges.py`, `03_pillar3_visium_spatial_receptors_hepatokines_sulfur.py`, `04_pillar4_wholebody_biochemical_flux_circuits.py`, `05_pillar5_osteoclast_clastokine_4organ_specificity_pancreas.py` — Circadian/glucocorticoid confounder adjustment across TA/vWAT/bone–liver pairs (`TA Pla2g2c–GH–STAT5`, 18-pair GR sensitivity), 10,002-orthologue Visium gradients, sulfur/nitrogen circuits, and 4-organ secretome specificity (`11/33` highest in bone).
 - `run_postn_atlas.py`, `plot_postn_atlas.py`, `build_kjh_postn_figures.py` — Reanalysis of rat muscle snRNA (`GSM4331861`), mouse TA snRNA (`GSM4522964`), and mouse TA cardiotoxin injury scRNA (`GSE214892`) plus 10-rat bone/TA *Postn* multiple regression (**Fig. S11**).
 - `ext_atlas_common.py`, `ext_atlas_download_inputs.py`, `ext_atlas_range_download.py`, `ext_muscle_adipose_atlas.py`, `ext_muscle_adipose_figures.py` — Author-labelled uninjured mouse TA (`GSE143437`, 7,028 cells) and chow-fed female mouse periovarian adipose nuclei (`GSE176171`, 7,391 adipocytes) (**Fig. S12**).
-- `run_logic_audit.py` — Post-hoc verification of `Pappa2–Insr`/`Mmp2–Grb10` residual degrees of freedom (`df = 5` and `df = 4`), common-panel tissue–serum metabolite concordance (`24 common analytes: liver +0.23, soleus +0.52`), and matched-rat liver–vWAT DNL contrasts.
+- `run_logic_audit.py` — Post-hoc verification of `Pappa2–Insr`/`Mmp2–Grb10` residual degrees of freedom (`df = 5` and `df = 4`), common-panel tissue–serum metabolite concordance, and matched-rat liver–vWAT DNL contrasts.
 
-### `13_public_reference_benchmarks/` — Cross-Cohort Physiological & Species Benchmarks (**Figs. 7g–h, 8g, S14–S16**)
-- `analyze_public_benchmarks.py`, `public_panels.py`, `assemble_support.py` — Independent descriptive validation using healthy Wistar rat liver Visium sections A1/B1, pre-hepatectomy rat ethanol liver arrays (`GSE33785`, 12/group), corrected fasted porcine arteriovenous amino acid gradients (five pigs, 10 draws/bed), and chronic ethanol female mouse multi-omics (Data S1; liver nitrogen genes, plantarflexor/liver amino acids, and *Postn* RNA vs POSTN protein).
+### `13_public_reference_benchmarks/` — Cross-Cohort Physiological & Rodent Benchmarks (**Figs. S14–S16**)
+- `analyze_public_benchmarks.py`, `public_panels.py`, `assemble_support.py` — Independent descriptive validation using healthy Wistar rat liver Visium sections A1/B1, pre-hepatectomy rat ethanol liver arrays (`GSE33785`, 12/group), and chronic ethanol female mouse multi-omics (`Willis et al. 2026` Data S1; liver nitrogen genes, plantarflexor/liver amino acids, and *Postn* RNA vs POSTN protein).
 
-### `14_jcsm_figures_and_si_assembly/` — Final JCSM 174 mm Publication Figures & Supporting Information Build
-- `01_generate_main_figs_1_to_4.py`, `02_generate_main_figs_5_to_7_and_supp.py`, `04_generate_upgraded_main_figs_2_3_5_8.py`, `05_stage_and_generate_extended_data_S1_to_S10.py` — Base multi-panel main and extended-data figure generators.
-- `figures4papers_style.py`, `fig_configs*.py`, `jcsm_compact*.py`, `m01.py`, `m02.py`, `m04.py`, `m10.py`, `run_redraw*.py`, `fig_edit.py`, `si_build.py`, `render_figures.sh`, `figures_four_organ.py`, `supplement_four_organ.py`, `fig8_amino_acid_nitrogen.py`, `merge_fig7.py` — 174 mm print-width vector figure redraw and 4-organ layout pipeline.
-- `build_revised_figures.py`, `build_revised_si.py` — Final 2026-12-15 logic-revised builders generating updated **Figs. 3, 6, 7 (`a–h`), and 8 (`a–h`)** and the clean four-organ **Supporting Information Figures S1–S16** and **Appendices S1–S2** PDFs.
+### `14_jcsm_figures_and_si_assembly/` — Final JCSM 174 mm Publication Figures, 2026-12-29 Audited Rebuilds & Programmatic QA
+- `build_main_figures_2026_12_29.py` — Final 2026-12-29 audited Main Figures `1–8` builder (174 mm, 600-dpi LZW TIFF ZIP + review preview PDF; fixes Fig. 2 `Fibro-OB`, Fig. 5 separated TA/Gastroc* markers, Fig. 8 118 hepatokines with *Hyal1* and zero off-clip vector leaks).
+- `build_figS13_3panel_2026_12_29.py` — Clean 3-panel `Figure S13` (`a` matched-rat association screens, `b` portal–central spatial gradients, `c` liver metabolic transcripts).
+- `qa_audit_2026_12_29.py` — Programmatic JCSM compliance & leak audit (verifying dynamic word/ref limits, sequential `[1]–[40]` citations, 600-dpi/174 mm TIFF dimensions, and zero forbidden/ghost text strings across PDFs and DOCX).
+- Earlier base figure redraw and layout utilities (`01_generate_main_figs_1_to_4.py` through `build_revised_si.py`).
+
+### `15_regulatory_deconvolution_and_fao/` — Four-Organ PROGENy/CollecTRI, Bulk Deconvolution & Mitonuclear/FAO Audit (**Figs. S20–S21**)
+- `run_collectri_progeny_2026_12_29.py`, `build_figS20_progeny_collectri_2026_12_29.py` — Unbiased PROGENy pathway activity (MLM, 14 mouse pathways, top-500 primary vs top-100 sensitivity) and OmniPath CollecTRI transcription-factor regulon inference (ULM, 502–524 TFs/organ) from primary DESeq2 Wald statistics (**Fig. S20**).
+- `run_analysis3_mitonuclear_2026_12_29.R` — Replicated 4-organ mitonuclear/OXPHOS negative control (`0/88` CAMERA sets, 48-BAM `chrM` read fractions) and replicated fatty-acid β-oxidation gene audit (*Ppara, Cpt1b, Echs1, Acox1, Bnip3, Crat, Cpt2, Pdk4, Hadhb*).
+- `run_analysis4_deconvolution_2026_12_29.py`, `run_analysis4_comp_adjusted_de_2026_12_29.R`, `run_analysis4_targeted_fap_hsc_2026_12_29.R`, `build_figs_3_4_and_notebook_2026_12_29.py` — Four-organ inverse-variance weighted NNLS deconvolution (`DWLS/MuSiC`-style, verified against relative-NNLS at `ρ = 0.958–0.993`) using matched sc/snRNA atlases (`GSE343407+GSM4331861`, `GSM4331861/GSM4522964`, `GSE176171`, `GSE192740`) and composition-adjusted `DESeq2` sensitivity (**Fig. S21**).
+
+### `16_cross_duration_liver_benchmarking/` — Cross-Duration Hepatic Trajectory Across 7 Public Cohorts (**Fig. S22**)
+- `run_cross_duration_liver_de.R` — Official R 4.3.2 `DESeq2 1.42.0` / `limma 3.58.1` differential expression across six public rodent ethanol liver cohorts spanning 10 days to 16 weeks (`GSE346368`, `GSE280478`, `GSE221713`, `GSE33785`, `GSE239714`, `GSE269058`).
+- `analyze_cross_duration_liver.py`, `build_figS22_liver_timecourse_2026_12_29.py` — Integrates all six GEO cohorts with `Willis et al. 2026` (34–40 weeks, `PRJNA1274880`) and our 6-week `Liver n = 11` cohort (`OVXE/SC` and `SE/SC`), computing concordance, 8 module trajectories, and gene-level progression (**Fig. S22**).
 
 ---
 
 ## Software Requirements
 
-- **Python ≥ 3.10**: `pip install -r requirements.txt`
-- **R ≥ 4.2**: `DESeq2`, `edgeR`, `limma`, `dplyr`, `readr`, `tibble`
+- **Python ≥ 3.11**: `pip install -r requirements.txt`
+- **R 4.3.2**: `DESeq2` (`1.42.0`), `edgeR` (`4.0.16`), `limma` (`3.58.1`), `Rsamtools` (`2.18.0`), `GenomicAlignments` (`1.38.2`), `readxl`, `dplyr`, `readr`, `tibble`
 - **Alignment tools** (optional, for raw FASTQ processing in `01_preprocessing_and_de/*.sh`): `hisat2`, `samtools`, `subread` (`featureCounts`)
 
 ## Data Availability & Path Configuration
 
-Because private animal RNA-seq, metabolomics matrices, and unpublished manuscript text are excluded from version control, scripts reference local workspace root constants (`BASE` / `ROOT` / `OUT`) at the top of each script. Update the root path variables to your local data directory and run the folders sequentially (`01_` → `14_`). All external public datasets are fetched directly from GEO or the cited primary archives (`GSE280407`, `GSE343407`, `GSE341138`, `GSE137869`, `GSE128423`, `GSE325591`, `GSE192741`, `GSE132040`, `GSE214892`, `GSE143437`, `GSE176171`, `GSE33785`, UCSC rat liver Visium browser, PMC9514224 corrected porcine AV Data File 3, and Willis et al. 2026 Data S1).
+Because private animal RNA-seq, metabolomics matrices, and unpublished manuscript text are excluded from version control, scripts reference local workspace root constants (`BASE` / `ROOT` / `OUT`) at the top of each script. Update the root path variables to your local data directory and run the folders sequentially (`01_` → `16_`). All external public datasets are fetched directly from GEO or the cited primary archives (`GSE280407`, `GSE343407`, `GSE341138`, `GSE137869`, `GSE128423`, `GSE325591`, `GSE192740`, `GSE192741`, `GSE132040`, `GSE150065`, `GSE214892`, `GSE143437`, `GSE176171`, `GSE33785`, `GSE346368`, `GSE280478`, `GSE221713`, `GSE239714`, `GSE269058`, UCSC rat liver Visium browser, and `Willis et al. 2026` Data S1 / `PRJNA1274880`).
