@@ -9,11 +9,13 @@ Builds the fully audited & upgraded 2026-12-29 Main Figures (Figs. 1-8, exact 17
       * c: Primary bone cell-of-origin (5-atlas consensus, 17/20 vs 0/13, Periosteal / Fibro-OB fixed)
       * d: Cross-species replication across 4 whole-bone cohorts (Cohen's d)
       * e (END): Whole-bone secreted-isoform dominance — Postn PN4 (85.4 ± 4.5%) & Dlk1 cleavable Ex5 (93.7 ± 8.5%)
-      * f (END): Cross-organ Postn comparison (Bone vs TA vs clean vWAT vs Liver) — PN4 isoform share & single-molecule phasing + OVXE surge / osteolytic protease niche proving bone-derived Postn specificity
+      * f (END): Cross-organ Postn comparison (Bone vs TA vs clean vWAT vs Liver) — PN4 isoform share & single-molecule phasing (top) + actual SC vs OVXE secretable PN4-TPM expression levels & osteolytic protease niche (bottom)
   - Fig 4 (UPGRADED a-f, 174 x 238 mm): Vector 4a-d + PROMOTED:
       * e: TA composition-adjusted DESeq2 (Primary vs +Mouse FAP % vs +Rat Fast Type II %)
       * f: TA upstream TF regulators (CollecTRI) & replicated FAO/mitophagy DEGs
-  - Fig 5: Fixed vector PDF (separated Ref. TA star & Gastroc* teal ring cleanly right of marker in Panel b; cleared -1.53 spine touch in Panel e and +0.46 bar touch in Panel f).
+  - Fig 5 (UPGRADED a-f, 174 x 231 mm): Overlap-fixed 5a-f + integrated bone-proximity Postn sub-panels:
+      * c (bottom): NicheNet Postn target Z-score across 5 muscles (TA +3.00/+4.91 vs Femoral -1.53/-0.97)
+      * d (bottom): Local muscle Postn expression by bone proximity (shaft TA/Femoral down vs non-shaft up; rho = -0.95)
   - Fig 6 (UPGRADED a-f, 174 x 243 mm): Vector 6a-d + PROMOTED:
       * e: vWAT signalling & TF reversal (PROGENy JAK-STAT/NF-kB & CollecTRI TFs)
       * f: vWAT cell-composition independence (0/6 snRNA shifts & CompPC1-adjusted DESeq2)
@@ -334,39 +336,55 @@ def build_fig2() -> Path:
     ax_f1.set_title(r"Cross-organ $\mathit{Postn}$ PN4 share & phasing", loc="left", fontsize=7.55, fontweight="bold", pad=5)
     despine(ax_f1); ax_f1.tick_params(labelsize=6.8)
 
-    # Panel f-bottom: OVXE vs SC Postn log2FC & Bone-Specific Osteolytic Protease Niche (proving Bone uniqueness!)
+    # Panel f-bottom: Actual secretable Postn PN4-TPM (SC vs OVXE) & osteolytic protease niche across all 4 organs!
     ax_f2 = fig4.add_subplot(gs_f[1, 0])
-    org_rev = ["Liver", "vWAT", "TA", "WholeBone"]
-    lbl_rev = ["Liver", "Clean vWAT", "TA Muscle", "Whole Bone"]
-    col_rev = [GRAY, AMBER, BLUE, RED]
-    yf = np.arange(4)
-    ax_f2.axvline(0, color="black", lw=0.95)
-    for yi, (ok, col) in enumerate(zip(org_rev, col_rev)):
+    sc_cols = ["#F4B6B2", "#A9CBE8", "#F7D98C", "#E5E7EB"]
+    oe_cols = [RED, NAVY, AMBER, GRAY]
+    bw = 0.34
+    for oi, ok in enumerate(org_keys):
         row = iso_sum.loc[ok]
         prot_sum = row["Ctsk_TPM"] + row["Mmp13_TPM"] + row["Mmp9_TPM"] + row["Phex_TPM"]
         if ok == "Liver":
-            ax_f2.text(0.10, yi, f"ND (0 TPM)  |  prot. {prot_sum:.1f} TPM", va="center", ha="left",
-                       fontsize=6.35, style="italic", color=MUTED)
+            ax_f2.bar(oi, 78.0, width=0.58, facecolor="#F3F4F6", edgecolor="#9CA3AF", hatch="///", lw=0.8, zorder=2)
+            ax_f2.text(oi, 96.0, f"ND (0 TPM)\nProt. {prot_sum:.1f}", ha="center", va="bottom",
+                       fontsize=5.9, style="italic", color=MUTED)
         else:
-            lfc = float(row["Postn_DESeq2_OESC_log2FC"])
-            ax_f2.barh(yi, lfc, height=0.58, color=col, edgecolor="black", lw=0.95, zorder=3)
+            sub_o = iso_rat[iso_rat["organ"] == ok]
+            v_sc = sub_o[sub_o["group"] == "SC"]["pn4_tpm"].values
+            v_oe = sub_o[sub_o["group"] == "OVXE"]["pn4_tpm"].values
+            m_sc, m_oe = float(np.mean(v_sc)), float(np.mean(v_oe))
+            ax_f2.bar(oi - bw/2, m_sc, width=bw, color=sc_cols[oi], edgecolor="black", lw=0.85, hatch="///", zorder=2,
+                      label="SC" if oi == 0 else None)
+            ax_f2.bar(oi + bw/2, m_oe, width=bw, color=oe_cols[oi], edgecolor="black", lw=0.95, zorder=2,
+                      label="OVXE" if oi == 0 else None)
+            j_sc = np.linspace(-0.07, 0.07, len(v_sc)) if len(v_sc) > 1 else np.array([0.0])
+            j_oe = np.linspace(-0.07, 0.07, len(v_oe)) if len(v_oe) > 1 else np.array([0.0])
+            ax_f2.scatter(oi - bw/2 + j_sc, v_sc, s=13, color="white", edgecolor="black", lw=0.7, zorder=4)
+            ax_f2.scatter(oi + bw/2 + j_oe, v_oe, s=13, color="white", edgecolor="black", lw=0.7, zorder=4)
             if ok == "WholeBone":
-                txt_r = f"+{lfc:.2f}** (ΔPN4 +142; prot. {prot_sum:,.0f})"
-                ax_f2.text(lfc + 0.08, yi, txt_r, va="center", ha="left", fontsize=6.3, fontweight="bold", color="#7F1D1D")
+                lbl_top = f"33→175 (+5.3×)\n+2.61** | Prot. 1,254"
+                ax_f2.text(oi + 0.05, max(v_oe) + 32.0, lbl_top, ha="center", va="bottom",
+                           fontsize=5.85, fontweight="bold", color="#7F1D1D")
             elif ok == "TA":
-                txt_r = f"{lfc:.2f} NS (ΔPN4 −6; prot. {prot_sum:.1f})"
-                ax_f2.text(0.10, yi, txt_r, va="center", ha="left", fontsize=6.25, color=NAVY)
-            else:
-                txt_r = f"{lfc:.2f} NS (flat 643 TPM; prot. {prot_sum:.1f})"
-                ax_f2.text(0.10, yi, txt_r, va="center", ha="left", fontsize=6.2, color=INK)
-    ax_f2.set_yticks(yf); ax_f2.set_yticklabels(lbl_rev, fontsize=6.9, fontweight="bold")
-    ax_f2.get_yticklabels()[3].set_color("#7F1D1D")
-    ax_f2.set_ylim(-0.62, 3.60)
-    ax_f2.set_xlim(-0.85, 6.55)
-    ax_f2.xaxis.set_major_locator(FixedLocator([0, 1, 2, 3]))
-    ax_f2.set_xlabel(r"OVXE/SC $\mathit{Postn}$ log$_2$FC  (prot. = $\mathit{Ctsk}$+$\mathit{Mmp13}$+$\mathit{Mmp9}$+$\mathit{Phex}$ TPM)", fontsize=6.55, fontweight="bold")
-    ax_f2.set_title(r"Only Bone pairs OVXE $\mathit{Postn}$ surge with protease niche", loc="left", fontsize=7.4, fontweight="bold", pad=5)
-    despine(ax_f2); ax_f2.tick_params(labelsize=6.8)
+                lbl_top = f"15→9 (NS)\n−0.40 | Prot. {prot_sum:.1f}"
+                ax_f2.text(oi, max(max(v_sc), max(v_oe)) + 36.0, lbl_top, ha="center", va="bottom",
+                           fontsize=5.8, color=NAVY)
+            else:  # vWAT
+                lbl_top = f"612→568 (flat)\n−0.06 NS | Prot. {prot_sum:.1f}"
+                ax_f2.text(oi, max(max(v_sc), max(v_oe)) + 30.0, lbl_top, ha="center", va="bottom",
+                           fontsize=5.8, color=INK)
+    ax_f2.set_xticks(xo); ax_f2.set_xticklabels(org_lbls, fontsize=6.4, fontweight="bold")
+    ax_f2.set_ylim(0, 935)
+    ax_f2.yaxis.set_major_locator(FixedLocator([0, 200, 400, 600, 800]))
+    ax_f2.set_ylabel("Secreted PN4-TPM", fontsize=7.0, fontweight="bold")
+    ax_f2.set_title(r"Actual PN4-TPM (SC vs OVXE) & osteolytic proteases", loc="left", fontsize=7.35, fontweight="bold", pad=5)
+    from matplotlib.patches import Patch
+    leg_h = [
+        Patch(facecolor="#E5E7EB", edgecolor="black", hatch="///", lw=0.75, label="SC"),
+        Patch(facecolor="#4B5563", edgecolor="black", lw=0.75, label="OVXE"),
+    ]
+    ax_f2.legend(handles=leg_h, loc="upper left", frameon=False, ncol=2, fontsize=6.2, handlelength=1.1, columnspacing=0.7, handletextpad=0.3)
+    despine(ax_f2); ax_f2.tick_params(labelsize=6.7)
 
     fig4.text(0.008, 0.962, "e", fontsize=11.0, fontweight="bold", va="top", ha="left", color="black")
     fig4.text(0.472, 0.962, "f", fontsize=11.0, fontweight="bold", va="top", ha="left", color="black")
@@ -503,60 +521,159 @@ def build_fig4() -> Path:
 
 
 # ==============================================================================
-# FIX FIG 5: Separate Ref. TA & Gastroc* cleanly inside plot (Panel b), clear -1.53 (e) & +0.46 (f)
+# UPGRADED FIG 5 (a-f, 174.0 x 232.4 mm):
+#   Overlap-fixed 5a-f PLUS bone-proximity Postn sub-panels integrated under c & d:
+#     * c (bottom): NicheNet Postn target Z across 5 muscles (TA vs Femoral divergence)
+#     * d (bottom): Local muscle Postn OVXE/OVXC & OVXE/SC by bone proximity (rho = -0.95)
 # ==============================================================================
 def build_fig5() -> Path:
     out_pdf = OUT_FIGS / "Fig5_2026-12-29.pdf"
-    with fitz.open(SRC_FIG5_PDF) as doc:
-        pg = doc[0]
-        # 1) Panel b: erase original stacked marker & colliding labels
-        pg.add_redact_annot(fitz.Rect(304.3, 42.1, 312.8, 50.2), fill=(1, 1, 1), cross_out=False)
-        pg.apply_redactions(images=0, graphics=2, text=0)
-        pg.add_redact_annot(fitz.Rect(281.5, 31.8, 335.5, 41.6), fill=(1, 1, 1), cross_out=False)
-        pg.add_redact_annot(fitz.Rect(291.5, 51.4, 325.2, 61.2), fill=(1, 1, 1), cross_out=False)
-        # 2) Panel e: erase -1.53 text only (preserve bottom black spine at y=505.0!)
-        pg.add_redact_annot(fitz.Rect(57.0, 486.0, 67.4, 504.4), fill=(1, 1, 1), cross_out=False)
-        # 3) Panel f: erase +0.46 text only (preserve pink Total Cer bar border at x=459.7, y=418.8!)
-        pg.add_redact_annot(fitz.Rect(443.6, 411.0, 465.2, 421.2), fill=(1, 1, 1), cross_out=False)
-        pg.apply_redactions(images=0, graphics=0, text=0)
+    base5 = fitz.open(SRC_FIG5_PDF)
+    pg = base5[0]
+    # 1) Panel b: erase original stacked marker & colliding labels
+    pg.add_redact_annot(fitz.Rect(304.3, 42.1, 312.8, 50.2), fill=(1, 1, 1), cross_out=False)
+    pg.apply_redactions(images=0, graphics=2, text=0)
+    pg.add_redact_annot(fitz.Rect(281.5, 31.8, 335.5, 41.6), fill=(1, 1, 1), cross_out=False)
+    pg.add_redact_annot(fitz.Rect(291.5, 51.4, 325.2, 61.2), fill=(1, 1, 1), cross_out=False)
+    # 2) Panel e: erase -1.53 text only (preserve bottom black spine at y=505.0!)
+    pg.add_redact_annot(fitz.Rect(57.0, 486.0, 67.4, 504.4), fill=(1, 1, 1), cross_out=False)
+    # 3) Panel f: erase +0.46 text only (preserve pink Total Cer bar border at x=459.7, y=418.8!)
+    pg.add_redact_annot(fitz.Rect(443.6, 411.0, 465.2, 421.2), fill=(1, 1, 1), cross_out=False)
+    pg.apply_redactions(images=0, graphics=0, text=0)
 
-        teal_col = (0.12, 0.43, 0.42)
-        gold_fill = (0.85, 0.61, 0.15)
-        gold_txt = (0.54, 0.37, 0.0)
-        amber_txt = (0.55, 0.38, 0.0)
-        purple_txt = (0.60, 0.30, 0.56)
+    teal_col = (0.12, 0.43, 0.42)
+    gold_fill = (0.85, 0.61, 0.15)
+    gold_txt = (0.54, 0.37, 0.0)
+    amber_txt = (0.55, 0.38, 0.0)
+    purple_txt = (0.60, 0.30, 0.56)
 
-        sh = pg.new_shape()
-        # Open teal ring for Gastroc* surrounding gold star for Ref. TA (n = 3) at exact coordinates
-        sh.draw_circle(fitz.Point(308.96, 46.56), 5.15)
-        sh.finish(color=teal_col, fill=None, width=1.35)
+    sh = pg.new_shape()
+    sh.draw_circle(fitz.Point(308.96, 46.56), 5.15)
+    sh.finish(color=teal_col, fill=None, width=1.35)
 
-        cx, cy = 308.49, 46.09
-        r_out, r_in = 3.55, 1.50
-        pts = []
-        for k in range(10):
-            ang = -np.pi / 2 + k * np.pi / 5
-            rad = r_out if k % 2 == 0 else r_in
-            pts.append(fitz.Point(cx + rad * np.cos(ang), cy + rad * np.sin(ang)))
-        sh.draw_polyline(pts + [pts[0]])
-        sh.finish(color=(0, 0, 0), fill=gold_fill, width=0.58, closePath=True)
+    cx, cy = 308.49, 46.09
+    r_out, r_in = 3.55, 1.50
+    pts = []
+    for k in range(10):
+        ang = -np.pi / 2 + k * np.pi / 5
+        rad = r_out if k % 2 == 0 else r_in
+        pts.append(fitz.Point(cx + rad * np.cos(ang), cy + rad * np.sin(ang)))
+    sh.draw_polyline(pts + [pts[0]])
+    sh.finish(color=(0, 0, 0), fill=gold_fill, width=0.58, closePath=True)
 
-        # Clean right-hand pointers into pure empty white space inside Panel b (x = 322..374, y = 32..51)
-        sh.draw_line(fitz.Point(311.6, 43.2), fitz.Point(320.2, 37.2))
-        sh.finish(color=gold_txt, width=0.65)
-        sh.draw_line(fitz.Point(314.3, 47.4), fitz.Point(320.2, 48.8))
-        sh.finish(color=teal_col, width=0.65)
-        sh.commit()
+    sh.draw_line(fitz.Point(311.6, 43.2), fitz.Point(320.2, 37.2))
+    sh.finish(color=gold_txt, width=0.65)
+    sh.draw_line(fitz.Point(314.3, 47.4), fitz.Point(320.2, 48.8))
+    sh.finish(color=teal_col, width=0.65)
+    sh.commit()
 
-        pg.insert_font(fontname="F4PArialBold", fontfile=ARIAL_BOLD)
-        # Panel b labels: strictly right of markers, far from y-axis spine (x=279.5) and TA (R21) (y>=56)
-        pg.insert_text((322.0, 38.6), "Ref. TA (n = 3)", fontsize=6.8, fontname="F4PArialBold", color=gold_txt)
-        pg.insert_text((322.0, 50.6), "Gastroc*", fontsize=6.9, fontname="F4PArialBold", color=teal_col)
-        # Panel e: rotated -1.53 cleanly beside Soleus hatched bar (x=70.5 right edge; 21 pt above bottom spine!)
-        pg.insert_text((78.5, 483.8), "-1.53", fontsize=7.0, fontname="F4PArialBold", color=amber_txt, rotate=90)
-        # Panel f: +0.46 cleanly above both purple bar (y=423.1) and adjacent pink bar top (y=418.8)
-        pg.insert_text((442.8, 416.2), "+0.46", fontsize=7.0, fontname="F4PArialBold", color=purple_txt)
-        doc.save(out_pdf, garbage=4, deflate=True)
+    pg.insert_font(fontname="F4PArialBold", fontfile=ARIAL_BOLD)
+    pg.insert_text((322.0, 38.6), "Ref. TA (n = 3)", fontsize=6.8, fontname="F4PArialBold", color=gold_txt)
+    pg.insert_text((322.0, 50.6), "Gastroc*", fontsize=6.9, fontname="F4PArialBold", color=teal_col)
+    pg.insert_text((78.5, 483.8), "-1.53", fontsize=7.0, fontname="F4PArialBold", color=amber_txt, rotate=90)
+    pg.insert_text((442.8, 416.2), "+0.46", fontsize=7.0, fontname="F4PArialBold", color=purple_txt)
+
+    # Build crisp vector sub-row under c & d (122 pt):
+    #   Left (under c): NicheNet Postn target Z (OVXE/SC & OVXC/SC) — TA vs Femoral divergence!
+    #   Right (under d): Local muscle Postn (OVXE/OVXC & OVXE/SC) ordered by Bone Proximity (rho = -0.95)!
+    init_panel_style(font_size=7.6)
+    p5m = pd.read_csv(ADD_TAB / "10e_FiveMuscle_BoneProximity_Postn_Audit.csv").set_index("Muscle")
+
+    H_SUB = 122.0
+    fig5s = plt.figure(figsize=(W_PT / 72.0, H_SUB / 72.0), facecolor="white")
+    gs5 = fig5s.add_gridspec(1, 2, width_ratios=[1.0, 1.0], wspace=0.34, left=0.132, right=0.978, top=0.81, bottom=0.22)
+
+    # Sub-panel under c: NicheNet Postn target Z (OVXE/SC vs OVXC/SC) across 5 muscles
+    ax_c2 = fig5s.add_subplot(gs5[0, 0])
+    ord_c = ["Femoral", "Gastroc", "EDL", "Soleus", "TA"]
+    lbl_c = ["Femoral (shaft)", "Gastroc*", "EDL", "Soleus", "TA (shaft)"]
+    yc = np.arange(5)
+    hc = 0.34
+    z_oe = [float(p5m.loc[m, "Postn_NicheNet_Z_OESC"]) for m in ord_c]
+    z_oc = [float(p5m.loc[m, "Postn_NicheNet_Z_OCSC"]) for m in ord_c]
+    ax_c2.barh(yc + hc/2, z_oe, height=hc, color=RED, edgecolor="black", lw=0.75, label="OVXE/SC")
+    ax_c2.barh(yc - hc/2, z_oc, height=hc, color=AMBER, edgecolor="black", lw=0.75, label="OVXC/SC")
+    ax_c2.axvline(0, color="black", lw=0.9)
+    for yi, (voe, voc) in enumerate(zip(z_oe, z_oc)):
+        ax_c2.text(voe + (0.14 if voe >= 0 else -0.14), yi + hc/2, f"{voe:+.2f}",
+                   va="center", ha="left" if voe >= 0 else "right", fontsize=6.15,
+                   fontweight="bold" if yi in (0, 4) else "normal",
+                   color="#7F1D1D" if yi == 4 else INK)
+        if yi == 4:
+            ax_c2.text(voc + 0.14, yi - hc/2, f"{voc:+.2f}", va="center", ha="left",
+                       fontsize=6.05, fontweight="bold", color="#92400E")
+    ax_c2.set_yticks(yc); ax_c2.set_yticklabels(lbl_c, fontsize=6.8, fontweight="bold")
+    ax_c2.get_yticklabels()[4].set_color("#7F1D1D")
+    ax_c2.get_yticklabels()[0].set_color(VIOLET)
+    ax_c2.set_xlim(-2.95, 6.25)
+    ax_c2.xaxis.set_major_locator(FixedLocator([-2, 0, 2, 4]))
+    ax_c2.set_xlabel(r"NicheNet $\mathit{Postn}$ target Z ($\mathit{Myh4}$ $\rho$=−0.80)", fontsize=6.8, fontweight="bold")
+    ax_c2.set_title(r"Divergent $\mathit{Postn}$ targets: TA vs Femoral", loc="left", fontsize=7.6, fontweight="bold", pad=5)
+    ax_c2.legend(loc="lower right", frameon=False, fontsize=6.2, handlelength=1.1, labelspacing=0.2)
+    despine(ax_c2); ax_c2.tick_params(labelsize=6.7)
+
+    # Sub-panel under d: Local muscle Postn expression by Bone Proximity (OVXE/OVXC zero-batch & OVXE/SC)
+    ax_d2 = fig5s.add_subplot(gs5[0, 1])
+    ord_d = ["Femoral", "TA", "Soleus", "EDL", "Gastroc"]
+    lbl_d = ["Femoral (R3)", "TA (R3)", "Soleus (R2)", "EDL (R2)", "Gastroc* (R1)"]
+    yd = np.arange(5)
+    lp_2h = [float(p5m.loc[m, "LocalPostn_OEOC_l2FC"]) for m in ord_d]
+    lp_oe = [float(p5m.loc[m, "LocalPostn_OESC_l2FC"]) for m in ord_d]
+    cols_2h = [RED if m in ("TA", "Femoral") else NAVY for m in ord_d]
+    cols_oe = ["#F4B6B2" if m in ("TA", "Femoral") else "#9DC3E6" for m in ord_d]
+    ax_d2.barh(yd + hc/2, lp_2h, height=hc, color=cols_2h, edgecolor="black", lw=0.75, label="OVXE/OVXC")
+    ax_d2.barh(yd - hc/2, lp_oe, height=hc, color=cols_oe, edgecolor="black", lw=0.75, hatch="///", label="OVXE/SC")
+    ax_d2.axvline(0, color="black", lw=0.9)
+    ax_d2.axhline(1.5, color="#6B7280", ls="--", lw=0.8)
+    for yi, v2 in enumerate(lp_2h):
+        ax_d2.text(v2 + (0.09 if v2 >= 0 else -0.09), yi + hc/2, f"{v2:+.2f}",
+                   va="center", ha="left" if v2 >= 0 else "right", fontsize=6.2,
+                   fontweight="bold", color="#7F1D1D" if yi <= 1 else NAVY)
+    ax_d2.set_yticks(yd); ax_d2.set_yticklabels(lbl_d, fontsize=6.8, fontweight="bold")
+    ax_d2.get_yticklabels()[0].set_color("#7F1D1D")
+    ax_d2.get_yticklabels()[1].set_color("#7F1D1D")
+    ax_d2.set_xlim(-2.75, 2.85)
+    ax_d2.xaxis.set_major_locator(FixedLocator([-2, -1, 0, 1, 2]))
+    ax_d2.set_xlabel(r"Local muscle $\mathit{Postn}$ log$_2$FC (prox. $\rho$=−0.95)", fontsize=6.8, fontweight="bold")
+    ax_d2.set_title(r"Local $\mathit{Postn}$ by bone proximity (R3 shaft ↓)", loc="left", fontsize=7.55, fontweight="bold", pad=5)
+    from matplotlib.patches import Patch
+    leg_d = [
+        Patch(facecolor="#4B5563", edgecolor="black", lw=0.7, label="OE/OC"),
+        Patch(facecolor="#D1D5DB", edgecolor="black", hatch="///", lw=0.7, label="OE/SC"),
+    ]
+    ax_d2.legend(handles=leg_d, loc="lower right", frameon=False, fontsize=6.1, handlelength=1.1, labelspacing=0.2)
+    despine(ax_d2); ax_d2.tick_params(labelsize=6.7)
+
+    sub5_doc = fig_to_fitz(fig5s)
+
+    # Assemble clean 493.23 x 659 pt (174.0 x 232.5 mm) Fig 5 with 0 hidden duplicate text!
+    H5_TOT = 178.0 + 175.5 + H_SUB + 179.3 + 6.0
+    out_doc = fitz.open()
+    out_pg = out_doc.new_page(width=W_PT, height=H5_TOT)
+
+    def _clean_band(src_d: fitz.Document, y0: float, y1: float) -> fitz.Document:
+        tmp = fitz.open()
+        tmp.insert_pdf(src_d, from_page=0, to_page=0)
+        tp = tmp[0]
+        if y0 > 0:
+            tp.add_redact_annot(fitz.Rect(0, 0, W_PT, y0), fill=(1, 1, 1), cross_out=False)
+        if y1 < tp.rect.height:
+            tp.add_redact_annot(fitz.Rect(0, y1, W_PT, tp.rect.height), fill=(1, 1, 1), cross_out=False)
+        tp.apply_redactions(images=0, graphics=0, text=0)
+        return tmp
+
+    b_top = _clean_band(base5, 0.0, 178.0)
+    b_mid = _clean_band(base5, 178.0, 353.5)
+    b_bot = _clean_band(base5, 353.5, 532.8)
+
+    out_pg.show_pdf_page(fitz.Rect(0, 0.0, W_PT, 178.0), b_top, 0, clip=fitz.Rect(0, 0.0, W_PT, 178.0))
+    out_pg.show_pdf_page(fitz.Rect(0, 178.0, W_PT, 353.5), b_mid, 0, clip=fitz.Rect(0, 178.0, W_PT, 353.5))
+    out_pg.show_pdf_page(fitz.Rect(0, 355.5, W_PT, 355.5 + H_SUB), sub5_doc, 0)
+    out_pg.show_pdf_page(fitz.Rect(0, 359.5 + H_SUB, W_PT, 359.5 + H_SUB + 179.3), b_bot, 0, clip=fitz.Rect(0, 353.5, W_PT, 532.8))
+
+    out_doc.save(out_pdf, garbage=4, deflate=True)
+    for d_ in (out_doc, base5, sub5_doc, b_top, b_mid, b_bot):
+        d_.close()
     render_pdf_to_600dpi_tiff_and_qa_png(out_pdf, OUT_FIGS / "Fig5.tif", OUT_FIGS / "Fig5_QA.png")
     return out_pdf
 
