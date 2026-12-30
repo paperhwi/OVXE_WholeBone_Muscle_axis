@@ -50,7 +50,7 @@ SRC_FIG5_PDF = JCSM_ROOT / "revision_audit_2026-12-27/main_figures/Fig5_KJH_2026
 SRC_FIG6_PDF = JCSM_ROOT / "revision_audit_2026-12-27/main_figures/Fig6_KJH_2026-12-27_Audited_NoPig.pdf"
 SRC_FIG7_PDF = JCSM_ROOT / "revision_audit_2026-12-27/main_figures/Fig7_KJH_2026-12-27_Audited_NoPig.pdf"
 SRC_FIG8_PDF = JCSM_ROOT / "primary_analysis_reconciled_scenario/Figure_8_Primary_Analysis.pdf"
-HEP118_CSV = Path(r"C:\Users\scott\.gemini\antigravity\brain\c5e5ba1e-3c14-4c51-8570-5c9ac2c803f7\scratch\liver_n11_primary_118_hepatokines.csv")
+HEP118_CSV = ADD_TAB / "liver_n11_primary_118_hepatokines.csv"  # set to your local 118-hepatokine CSV
 
 ADD_TAB = OUT_ROOT / "additional_analyses_2026-12-29/tables"
 OUT_FIGS = OUT_ROOT / "figures_main"
