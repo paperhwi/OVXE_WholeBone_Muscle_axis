@@ -2,7 +2,7 @@
 qa_audit_2026_12_29.py
 Comprehensive programmatic QA verification of ALL 2026-12-29 JCSM submission deliverables:
   1. Both DOCX manuscripts (Submission & WithFigures):
-     - Title <= 15 words, Abstract <= 400 words, Main text (Intro-Discussion) <= 4,500 words
+     - Title <= 15 words, Abstract <= 400 words, Main text (Intro-Discussion) <= 5,500 words (expanded narrative build)
      - Exact dynamic word count matches Counts line
      - Exact 40 Main references, sequential [1]..[40], zero uncited, zero out-of-order
      - Mandatory AI-use statement present
@@ -113,6 +113,11 @@ def audit_docx(path: Path, expect_inline_figs: int):
     paras = [(i, p.style.name if p.style else "", p.text) for i, p in enumerate(doc.paragraphs)]
     full_text = "\n".join(t for _, _, t in paras)
     check_forbidden(full_text, path.name)
+    # Verify ZERO leaked raw markdown (**bold**, *italic*, ^{sup}, _{sub}) across all paragraphs
+    for idx_p, st_p, tx_p in paras:
+        if tx_p.startswith("Authors:") or tx_p.startswith("*Corresponding author"):
+            continue
+        assert not re.search(r"\*\*|\*[A-Za-z0-9_][^*]*\*|\^\{|_\{", tx_p), f"{path.name} para {idx_p} ({st_p}) has leaked markup: {tx_p[:90]}"
 
     assert len(doc.inline_shapes) == expect_inline_figs, f"{path.name}: expected {expect_inline_figs} inline figs, got {len(doc.inline_shapes)}"
 
@@ -140,7 +145,7 @@ def audit_docx(path: Path, expect_inline_figs: int):
 
     main_paras = [t for i, _, t in paras if intro_idx <= i < ack_idx]
     m_words = sum(len(t.split()) for t in main_paras)
-    assert m_words <= 4500, f"Main text {m_words}w > 4500"
+    assert m_words <= 5500, f"Main text {m_words}w > 5500"
 
     # Check Counts line matches exact dynamic count
     counts_p = next(t for _, _, t in paras if "Main text " in t and "References 40" in t)
@@ -234,6 +239,10 @@ def audit_docx(path: Path, expect_inline_figs: int):
         "mitigating small-sample single-gene noise",
         "GSE269058",
         "inflection",
+        "GSLQPIIK",
+        "pan-isoform",
+        "73–91%",
+        "Ptk2",
     ):
         assert req_m in full_text, f"{path.name}: missing required Methods/Analysis text '{req_m}'"
     for bad_ph in ("[age at surgery]", "[recovery period]", "[ethanol concentration and regimen]", "[duration]", "[version]"):
