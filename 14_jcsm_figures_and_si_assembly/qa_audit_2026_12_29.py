@@ -243,6 +243,11 @@ def audit_docx(path: Path, expect_inline_figs: int):
         "pan-isoform",
         "73–91%",
         "Ptk2",
+        "isocaloric pair-fed",
+        "GSE132040",
+        "SenMayo",
+        "0.038",
+        "inflammaging",
     ):
         assert req_m in full_text, f"{path.name}: missing required Methods/Analysis text '{req_m}'"
     for bad_ph in ("[age at surgery]", "[recovery period]", "[ethanol concentration and regimen]", "[duration]", "[version]"):
